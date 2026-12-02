@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0910" />
+  <title>Fallen Kingdom — Ember Testament</title>
+  <meta name="description" content="Fallen Kingdom: Ember Testament — a playable pixel-art fantasy RPG. Guide Seraphine Vale through five evolution forms against the Hollow Court." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0810'/%3E%3Cpath d='M32 8l5 15 15-5-8 14 14 6-16 3 2 16-12-11-11 11 2-16-16-3 14-6-8-14 15 5z' fill='%23d1ad6d'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="world" aria-hidden="true"></canvas>
+    <div class="world-wash" aria-hidden="true"></div>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-sigil" aria-hidden="true">
+          <svg viewBox="0 0 64 64" role="img">
+            <path d="M32 4 38 18 52 12 47 27 62 32 47 37 52 52 38 46 32 60 26 46 12 52 17 37 2 32 17 27 12 12 26 18Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M32 18 36 29 47 32 36 35 32 46 28 35 17 32 28 29Z" fill="currentColor" opacity=".75"/>
+            <circle cx="32" cy="32" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-kicker">THE ASHEN CHRONICLE</span>
+          <h1>FALLEN <em>KINGDOM</em></h1>
+        </div>
+      </div>
+
+      <div class="chapter-marker">
+        <span>ACT I &nbsp;·&nbsp; THE LAST HEARTH</span>
+        <strong id="chapterName">The Bell Tower</strong>
+      </div>
+
+      <div class="top-actions">
+        <div class="resource" title="Dawn Essence — earned in battle, spent on ascension">
+          <span class="resource-gem" aria-hidden="true"></span>
+          <div>
+            <small>DAWN ESSENCE</small>
+            <b id="essence">0</b>
+          </div>
+        </div>
+        <button class="icon-button" id="btnCodex" type="button" aria-label="Open the hero chronicle">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h6.5A2.5 2.5 0 0 1 13 7v13a3.5 3.5 0 0 0-3.5-3.5H4Zm16 0h-6.5A2.5 2.5 0 0 0 11 7v13a3.5 3.5 0 0 1 3.5-3.5H20Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          <span>CHRONICLE</span>
+        </button>
+        <button class="icon-button sound-button" id="btnSound" type="button" aria-label="Toggle sound">
+          <svg class="sound-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4Zm10-1.2a5 5 0 0 1 0 7.4M16.5 5.5a8.5 8.5 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <svg class="sound-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3l4-3.5v12l-4-3.5H4Zm10.5 1 4 4m0-4-4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="arena" aria-label="Battle arena">
+      <section class="boss-hud" id="bossHud" aria-live="polite">
+        <div class="boss-meta">
+          <span class="trial-label"><i class="skull-mark">✦</i> <span id="trialLabel">TRIAL I</span> &nbsp;·&nbsp; THE HOLLOW COURT</span>
+          <span class="boss-count" id="bossCount">01 / 03</span>
+        </div>
+        <div class="boss-name-row">
+          <h2 id="bossName">Mournhusk</h2>
+          <em id="bossEpithet">the Bellbound</em>
+        </div>
+        <div class="bar boss-bar">
+          <div class="bar-track"><i id="bossBar"></i><span class="bar-shine"></span></div>
+          <span class="bar-value" id="bossHpText">260 / 260</span>
+        </div>
+        <div class="telegraph" id="telegraph">
+          <span class="telegraph-label" id="telegraphLabel">BELL TOLL</span>
+          <div class="telegraph-track"><i id="telegraphBar"></i></div>
+        </div>
+      </section>
+
+      <div class="world-caption">
+        <span class="caption-rule"></span>
+        <p id="worldCaption">The last light moves through the ruined nave.</p>
+      </div>
+
+      <div class="hero-nameplate" id="heroNameplate">
+        <span class="nameplate-stage" id="nameplateStage">EVOLUTION I</span>
+        <div class="nameplate-row">
+          <h3>Seraphine Vale</h3>
+          <span class="nameplate-diamond">◆</span>
+          <span id="nameplateTitle">Ember Squire</span>
+        </div>
+        <p><span id="nameplateElement">Dawnfire</span> <i></i> Greatsword <i></i> Dawnblade</p>
+      </div>
+
+      <div class="combo-readout" id="comboReadout" aria-hidden="true">
+        <span id="comboNumber">1</span>
+        <small>HIT</small>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <div class="mobile-forms" id="mobileForms" aria-label="Evolution forms">
+        <button type="button" data-preview="0" aria-label="Preview Ember Squire"><b>I</b><span></span></button>
+        <button type="button" data-preview="1" aria-label="Preview Cinder Knight"><b>II</b><span></span></button>
+        <button type="button" data-preview="2" aria-label="Preview Flame Templar"><b>III</b><span></span></button>
+        <button type="button" data-preview="3" aria-label="Preview Dawn Seraph"><b>IV</b><span></span></button>
+        <button type="button" data-preview="4" aria-label="Preview Eclipse Sovereign"><b>V</b><span></span></button>
+      </div>
+    </main>
+
+    <aside class="side-panel" aria-label="Hero chronicle">
+      <div class="panel-ornament top-left" aria-hidden="true"></div>
+      <div class="panel-ornament top-right" aria-hidden="true"></div>
+
+      <div class="panel-heading">
+        <span>THE ASHEN SAINT</span>
+        <span class="vigil-mark">VIGIL <b id="vigilRank">I</b></span>
+      </div>
+
+      <div class="hero-heading">
+        <span class="hero-overline" id="heroEpithet">THE FIRST VOW</span>
+        <h2>SERAPHINE <em>VALE</em></h2>
+        <p id="heroClass">Dawnblade Paladin · Keeper of the Last Hearth</p>
+      </div>
+
+      <div class="traits">
+        <div class="trait">
+          <span>WEAPON</span>
+          <strong id="traitWeapon">Kindled Longsword</strong>
+        </div>
+        <div class="trait">
+          <span>ELEMENT</span>
+          <strong class="gold" id="traitElement">Dawnfire</strong>
+        </div>
+        <div class="trait">
+          <span>STYLE</span>
+          <strong id="traitStyle">Processional Bladework</strong>
+        </div>
+        <div class="trait">
+          <span>PERSONALITY</span>
+          <strong id="traitPersonality">Defiant, tender</strong>
+        </div>
+      </div>
+
+      <blockquote class="hero-quote">
+        <span class="quote-mark">“</span>
+        <p id="heroQuote">I will not let the dark inherit her.</p>
+      </blockquote>
+
+      <div class="evolution-heading">
+        <span>FIVEFOLD ASCENSION</span>
+        <button type="button" id="btnForms" class="text-button">VIEW ALL</button>
+      </div>
+
+      <div class="evolution-list" id="evolutionList">
+        <button type="button" class="evo-row is-current" data-stage="0">
+          <span class="evo-index">I</span>
+          <canvas class="evo-thumb" width="34" height="46" data-thumb="0"></canvas>
+          <span class="evo-copy"><b>Ember Squire</b><small>THE FIRST VOW</small></span>
+          <span class="evo-state">BOUND</span>
+        </button>
+        <button type="button" class="evo-row" data-stage="1">
+          <span class="evo-index">II</span>
+          <canvas class="evo-thumb" width="34" height="46" data-thumb="1"></canvas>
+          <span class="evo-copy"><b>Cinder Knight</b><small>THE SECOND VOW</small></span>
+          <span class="evo-state">UNBOUND</span>
+        </button>
+        <button type="button" class="evo-row" data-stage="2">
+          <span class="evo-index">III</span>
+          <canvas class="evo-thumb" width="34" height="46" data-thumb="2"></canvas>
+          <span class="evo-copy"><b>Flame Templar</b><small>THE THIRD VOW</small></span>
+          <span class="evo-state">UNBOUND</span>
+        </button>
+        <button type="button" class="evo-row" data-stage="3">
+          <span class="evo-index">IV</span>
+          <canvas class="evo-thumb" width="34" height="46" data-thumb="3"></canvas>
+          <span class="evo-copy"><b>Dawn Seraph</b><small>THE FOURTH VOW</small></span>
+          <span class="evo-state">UNBOUND</span>
+        </button>
+        <button type="button" class="evo-row" data-stage="4">
+          <span class="evo-index">V</span>
+          <canvas class="evo-thumb" width="34" height="46" data-thumb="4"></canvas>
+          <span class="evo-copy"><b>Eclipse Sovereign</b><small>THE FINAL VOW</small></span>
+          <span class="evo-state">UNBOUND</span>
+        </button>
+      </div>
+
+      <div class="panel-guide">
+        <div class="guide-rule"><span>THE VIGIL</span><i></i></div>
+        <p>Strike to gather <b>Resolve</b>. At full resolve, unleash <b>Last Light</b>. Gather <b>Dawn Essence</b> to answer the next vow.</p>
+        <div class="guide-keys">
+          <span><kbd>1</kbd> STRIKE</span>
+          <span><kbd>2</kbd> SKILL</span>
+          <span><kbd>3</kbd> ULTIMATE</span>
+          <span><kbd>E</kbd> ASCEND</span>
+        </div>
+      </div>
+
+      <div class="next-evolution">
+        <div class="next-copy">
+          <span id="nextLabel">NEXT VOW</span>
+          <b id="nextName">Cinder Knight</b>
+          <small id="nextHint">Gather 60 Dawn Essence</small>
+        </div>
+        <button type="button" class="ascend-button" id="btnEvolve">
+          <span class="ascend-glyph" aria-hidden="true">✦</span>
+          <span class="ascend-label"><b>ASCEND</b><small id="evolveCost">60 ESSENCE</small></span>
+        </button>
+      </div>
+    </aside>
+
+    <footer class="action-dock" aria-label="Combat controls">
+      <div class="vitals">
+        <div class="vitals-head">
+          <span><b id="vitalStage">I</b> SERAPHINE VALE</span>
+          <span class="vitals-hp" id="hpText">100 / 100</span>
+        </div>
+        <div class="bar health-bar"><div class="bar-track"><i id="hpBar"></i><span class="bar-shine"></span></div></div>
+        <div class="resolve-row">
+          <span class="resolve-orb" id="resolveOrb" aria-hidden="true"></span>
+          <span class="resolve-label">RESOLVE</span>
+          <div class="resolve-track"><i id="resolveBar"></i></div>
+          <span id="resolveText">0 / 100</span>
+        </div>
+      </div>
+
+      <div class="abilities" id="abilities">
+        <button type="button" class="ability" id="btnBasic" data-ability="basic">
+          <span class="ability-key">1</span>
+          <span class="ability-icon icon-slash" aria-hidden="true">
+            <svg viewBox="0 0 44 44"><path d="M9 35 32 12m-4-5 7 1 1 7M12 27l5 5M7 33l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m24 15 5 5" stroke="currentColor" stroke-width="2"/></svg>
+          </span>
+          <span class="ability-copy"><b>EMBER ARC</b><small>Basic strike · builds resolve</small></span>
+          <span class="ability-cd" id="cdBasic"></span>
+        </button>
+
+        <button type="button" class="ability" id="btnSpecial" data-ability="special">
+          <span class="ability-key">2</span>
+          <span class="ability-icon icon-halo" aria-hidden="true">
+            <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="13" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M22 5v7m0 20v7M5 22h7m20 0h7M10 10l5 5m14 14 5 5m0-24-5 5M15 29l-5 5" stroke="currentColor" stroke-width="1.4"/><path d="M22 14v16m-7-8h14" stroke="currentColor" stroke-width="2"/></svg>
+          </span>
+          <span class="ability-copy"><b>CINDER HALO</b><small>Sear &amp; mend · 6s cooldown</small></span>
+          <span class="ability-cd" id="cdSpecial"></span>
+        </button>
+
+        <button type="button" class="ability ultimate" id="btnUltimate" data-ability="ultimate">
+          <span class="ability-key">3</span>
+          <span class="ability-icon icon-sun" aria-hidden="true">
+            <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="8" fill="currentColor" opacity=".22"/><circle cx="22" cy="22" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M22 3v9m0 20v9M3 22h9m20 0h9M8.5 8.5l6 6m15 15 6 6m0-27-6 6m-15 15-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </span>
+          <span class="ability-copy"><b>LAST LIGHT</b><small>Ultimate · requires 100 resolve</small></span>
+          <span class="ability-cd" id="cdUltimate"></span>
+        </button>
+      </div>
+
+      <button type="button" class="evolve-shortcut" id="btnEvolveMobile">
+        <span class="shortcut-sigil">✦</span>
+        <span><small id="evolveShortStage">EVOLUTION I</small><b>ASCEND</b></span>
+        <em id="evolveShortCost">60</em>
+      </button>
+    </footer>
+  </div>
+
+  <div class="codex" id="codex" role="dialog" aria-modal="true" aria-labelledby="codexTitle" hidden>
+    <div class="codex-backdrop" data-close-codex></div>
+    <div class="codex-shell">
+      <div class="codex-ornament tl" aria-hidden="true"></div>
+      <div class="codex-ornament tr" aria-hidden="true"></div>
+      <div class="codex-ornament bl" aria-hidden="true"></div>
+      <div class="codex-ornament br" aria-hidden="true"></div>
+
+      <header class="codex-head">
+        <div>
+          <span class="codex-kicker">THE ASHEN CHRONICLE · FOLIO I</span>
+          <h2 id="codexTitle">SERAPHINE <em>VALE</em></h2>
+          <p>Dawnblade Paladin · Bearer of the Last Hearth</p>
+        </div>
+        <button type="button" class="close-button" data-close-codex aria-label="Close chronicle">
+          <span></span><span></span>
+        </button>
+      </header>
+
+      <div class="codex-body">
+        <section class="codex-stage">
+          <div class="codex-stage-top">
+            <span id="codexFormNumeral">EVOLUTION I</span>
+            <span id="codexFormName">EMBER SQUIRE</span>
+          </div>
+          <canvas id="codexCanvas" width="300" height="390" aria-label="Animated hero preview"></canvas>
+          <div class="codex-stage-bottom">
+            <blockquote id="codexQuote">“I will not let the dark inherit her.”</blockquote>
+            <span class="codex-form-state" id="codexFormState">BOUND TO THE VIGIL</span>
+          </div>
+        </section>
+
+        <section class="codex-dossier">
+          <div class="codex-identity">
+            <div><span>CLASS</span><strong>Dawnblade Paladin</strong></div>
+            <div><span>ELEMENT</span><strong class="gold">Dawnfire</strong></div>
+            <div><span>WEAPON</span><strong id="codexWeapon">Kindled Longsword</strong></div>
+            <div><span>STYLE</span><strong>Processional Bladework</strong></div>
+          </div>
+
+          <p class="codex-description" id="codexDescription">A hearthwarden's daughter who took up a blade when the sun guttered out. Her oath is simple: carry the last light, and leave no soul to the dark.</p>
+
+          <div class="codex-animation-head">
+            <span>ANIMATION ARCHIVE</span>
+            <small>Click to study each form in motion</small>
+          </div>
+          <div class="motion-buttons" id="motionButtons">
+            <button type="button" data-motion="idle" class="is-active">IDLE</button>
+            <button type="button" data-motion="basic">STRIKE</button>
+            <button type="button" data-motion="special">SKILL</button>
+            <button type="button" data-motion="ultimate">ULTIMATE</button>
+            <button type="button" data-motion="victory">VICTORY</button>
+          </div>
+
+          <div class="codex-growth">
+            <span>ASCENSION PATH</span>
+            <div class="codex-forms" id="codexForms">
+              <button type="button" data-codex-stage="0"><b>I</b><small>Ember Squire</small></button>
+              <button type="button" data-codex-stage="1"><b>II</b><small>Cinder Knight</small></button>
+              <button type="button" data-codex-stage="2"><b>III</b><small>Flame Templar</small></button>
+              <button type="button" data-codex-stage="3"><b>IV</b><small>Dawn Seraph</small></button>
+              <button type="button" data-codex-stage="4"><b>V</b><small>Eclipse Sovereign</small></button>
+            </div>
+          </div>
+
+          <div class="codex-footer">
+            <div class="codex-statline">
+              <span>POWER <b id="codexPower">12</b></span>
+              <span>VITALITY <b id="codexVitality">100</b></span>
+              <span>ASCENSION <b id="codexAscension">I / V</b></span>
+            </div>
+            <button type="button" class="codex-return" data-close-codex>RETURN TO THE VIGIL</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="victory-overlay" id="victoryOverlay" role="dialog" aria-modal="true" aria-labelledby="victoryTitle" hidden>
+    <div class="victory-glow" aria-hidden="true"></div>
+    <div class="victory-card">
+      <span class="victory-kicker" id="victoryKicker">TRIAL I COMPLETE</span>
+      <h2 id="victoryTitle">THE BELL IS SILENT</h2>
+      <p id="victoryCopy">The Hollow Court withdraws into the dark. A thread of dawn remains.</p>
+      <div class="victory-reward">
+        <span class="resource-gem"></span>
+        <div><small>DAWN ESSENCE</small><b id="victoryEssence">+180</b></div>
+      </div>
+      <button type="button" class="victory-next" id="btnNextTrial">DESCEND DEEPER <span>→</span></button>
+    </div>
+  </div>
+
+  <div class="defeat-overlay" id="defeatOverlay" role="dialog" aria-modal="true" aria-labelledby="defeatTitle" hidden>
+    <div class="defeat-card">
+      <span class="victory-kicker">THE LIGHT FALTERS</span>
+      <h2 id="defeatTitle">ASH WITHOUT DAWN</h2>
+      <p>The dark takes its toll, but the hearth remembers your name. Rise, and carry it further.</p>
+      <button type="button" class="victory-next" id="btnRise">RISE AGAIN <span>✦</span></button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
