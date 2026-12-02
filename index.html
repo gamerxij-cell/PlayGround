@@ -46,7 +46,7 @@
           <div class="battle-scene" id="battleScene">
             <canvas id="sceneCanvas" aria-label="Pixel art fantasy battle"></canvas>
             <div class="scene-vignette"></div>
-            <div class="scene-topline"><div class="chapter-tag"><span>CHAPTER 01</span><b id="sceneRegion">BEGINNER VILLAGE</b></div><div id="battleMode" class="mode-tag"><span class="pulse-dot"></span> AUTO BATTLE</div></div>
+            <div class="scene-topline"><div class="chapter-tag"><span id="chapterNum">CHAPTER 01</span><b id="sceneRegion">BEGINNER VILLAGE</b></div><div id="battleMode" class="mode-tag"><span class="pulse-dot"></span> AUTO BATTLE</div></div>
             <div class="scene-caption"><span class="caption-kicker">ENCOUNTER <b id="encounterNum">01</b></span><h2 id="enemyName">Mossling</h2><div class="enemy-health"><div class="enemy-health-fill" id="enemyHealthFill"></div></div><div class="enemy-hp-text" id="enemyHpText">180 / 180</div></div>
             <div id="bossBadge" class="boss-badge hidden">✦ ELITE ENCOUNTER ✦</div>
             <div id="evolutionToast" class="evolution-toast hidden"><span>✦</span><div><b>EVOLUTION!</b><small id="evolutionText">A new form awakens</small></div></div>
@@ -100,6 +100,7 @@
     <div id="toast" class="toast" role="status"></div>
     <div id="modalRoot"></div>
   </div>
+  <script src="art.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
