@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#10131c" />
+  <title>Legends of the Fallen Kingdom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Legends of the Fallen Kingdom home">
+        <span class="brand-mark">✦</span><span class="brand-name">FALLEN<span>KINGDOM</span></span>
+      </a>
+      <div class="top-location"><span class="location-pin">⌖</span><span id="topRegion">BEGINNER VILLAGE</span><span class="top-divider">/</span><span class="muted">THE FRONTIER</span></div>
+      <div class="resources">
+        <div class="resource-chip"><span class="resource-icon gold-icon">◈</span><span id="goldCount">0</span><button class="plus-btn" data-action="recruit">+</button></div>
+        <div class="resource-chip"><span class="resource-icon crystal-icon">✧</span><span id="crystalCount">0</span></div>
+        <button id="soundBtn" class="icon-btn" aria-label="Toggle sound">♫</button>
+      </div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="profile"><div class="profile-avatar">♙<i></i></div><div><div class="profile-name">Wanderer</div><div class="profile-level">KINGDOM LEVEL <b id="accountLevel">01</b></div></div><button class="more-btn" aria-label="Profile">···</button></div>
+        <div class="side-label">YOUR KINGDOM</div>
+        <nav class="nav-list" aria-label="Main navigation">
+          <button class="nav-item active" data-tab="battle"><span class="nav-icon">⚔</span><span>Battle</span><span class="nav-chevron">›</span></button>
+          <button class="nav-item" data-tab="heroes"><span class="nav-icon">♟</span><span>Heroes</span><span id="heroNavCount" class="nav-count">03</span></button>
+          <button class="nav-item" data-tab="world"><span class="nav-icon">✥</span><span>World map</span></button>
+          <button class="nav-item" data-tab="dungeons"><span class="nav-icon">▤</span><span>Dungeons</span><span class="nav-dot"></span></button>
+          <button class="nav-item" data-tab="quests"><span class="nav-icon">☷</span><span>Quests</span><span id="questNavDot" class="nav-dot"></span></button>
+          <button class="nav-item" data-tab="forge"><span class="nav-icon">♨</span><span>Forge</span></button>
+        </nav>
+        <div class="side-spacer"></div>
+        <div class="daily-card"><div class="daily-top"><span class="daily-spark">✦</span><span>DAILY GIFT</span><span class="live-pill">READY</span></div><div class="daily-desc">A little luck for the road.</div><button id="dailyBtn" class="daily-claim">Claim reward <span>→</span></button></div>
+        <div class="sidebar-footer"><span class="online-dot"></span> REALM ONLINE <span class="version">v1.0.4</span></div>
+      </aside>
+
+      <main class="main-content">
+        <section id="battleView" class="view active-view">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>THE ADVENTURE BEGINS</div><h1>Frontier <em>Outskirts</em></h1><p class="heading-sub">The old road is crawling with monsters. Your heroes are ready.</p></div><button class="icon-btn help-btn" title="How to play">?</button></div>
+          <div class="battle-scene" id="battleScene">
+            <canvas id="sceneCanvas" aria-label="Pixel art fantasy battle"></canvas>
+            <div class="scene-vignette"></div>
+            <div class="scene-topline"><div class="chapter-tag"><span>CHAPTER 01</span><b id="sceneRegion">BEGINNER VILLAGE</b></div><div id="battleMode" class="mode-tag"><span class="pulse-dot"></span> AUTO BATTLE</div></div>
+            <div class="scene-caption"><span class="caption-kicker">ENCOUNTER <b id="encounterNum">01</b></span><h2 id="enemyName">Mossling</h2><div class="enemy-health"><div class="enemy-health-fill" id="enemyHealthFill"></div></div><div class="enemy-hp-text" id="enemyHpText">180 / 180</div></div>
+            <div id="bossBadge" class="boss-badge hidden">✦ ELITE ENCOUNTER ✦</div>
+            <div id="evolutionToast" class="evolution-toast hidden"><span>✦</span><div><b>EVOLUTION!</b><small id="evolutionText">A new form awakens</small></div></div>
+            <div class="battle-floats" id="battleFloats" aria-hidden="true"></div>
+            <button id="autoBtn" class="auto-toggle" title="Pause or resume auto battle"><span class="play-icon">Ⅱ</span> AUTO <b>ON</b></button>
+          </div>
+          <div class="battle-bottom">
+            <div class="squad-block"><div class="section-overline">YOUR SQUAD <span id="squadCount">03 / 05</span></div><div id="squadStrip" class="squad-strip"></div></div>
+            <div class="battle-actions"><button id="skillBtn" class="skill-button"><span class="skill-glyph">✦</span><span class="skill-copy"><b>RALLYING CRY</b><small>TEAM BURST <i id="skillCooldown">READY</i></small></span><span class="skill-key">SPACE</span></button><button id="nextStageBtn" class="stage-button">NEXT ENCOUNTER <span>→</span></button></div>
+          </div>
+          <div class="activity-bar"><span class="activity-icon">✧</span><span id="activityText">Your heroes are guarding the old road.</span><span class="activity-reward">+<b id="lastReward">0</b> gold</span></div>
+        </section>
+
+        <section id="heroesView" class="view">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>YOUR COMPANIONS</div><h1>Hall of <em>Heroes</em></h1><p class="heading-sub">A legend is never written alone.</p></div><button class="primary-btn" data-action="recruit">✦ Recruit hero <span>120 ◈</span></button></div>
+          <div class="hero-layout"><div id="heroGrid" class="hero-grid"></div><aside id="heroDetail" class="hero-detail"></aside></div>
+        </section>
+
+        <section id="worldView" class="view">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>BEYOND THE FRONTIER</div><h1>The known <em>world</em></h1><p class="heading-sub">Every road leads somewhere. Some lead to glory.</p></div></div>
+          <div class="world-map" id="worldMap"></div>
+        </section>
+
+        <section id="dungeonsView" class="view">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>TEST YOUR METTLE</div><h1>Trials & <em>depths</em></h1><p class="heading-sub">Step inside. Bring back something worth the risk.</p></div></div>
+          <div class="challenge-grid" id="challengeGrid"></div>
+        </section>
+
+        <section id="questsView" class="view">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>SMALL DEEDS, GREAT TALES</div><h1>Kingdom <em>quests</em></h1><p class="heading-sub">The realm remembers those who lend a hand.</p></div><div class="quest-reset">REFRESHES IN <b>08:42:16</b></div></div>
+          <div class="quest-tabs"><button class="quest-filter active" data-filter="all">All tasks</button><button class="quest-filter" data-filter="main">Main story</button><button class="quest-filter" data-filter="daily">Daily</button><button class="quest-filter" data-filter="weekly">Weekly</button></div>
+          <div class="quest-list" id="questList"></div>
+        </section>
+
+        <section id="forgeView" class="view">
+          <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>ANVIL & EMBER</div><h1>The <em>forge</em></h1><p class="heading-sub">Turn monster spoils into a hero's next great thing.</p></div></div>
+          <div class="forge-layout"><div class="forge-art"><div class="forge-symbol">♨</div><div class="forge-anvil">▰</div><div class="forge-glow"></div><h3>THE WAYFARER'S ANVIL</h3><p>Equipment found on your journey can be equipped to your selected hero. Upgrade gear to raise its power.</p><div class="forge-materials"><span>◈ <b id="forgeGold">0</b> GOLD</span><span>✧ <b id="forgeDust">0</b> DUST</span></div></div><div class="equipment-panel"><div class="section-overline">EQUIPMENT <span id="gearCount">0 ITEMS</span></div><div id="equipmentList"></div></div></div>
+        </section>
+      </main>
+
+      <aside class="right-rail">
+        <div class="rail-heading"><div><div class="rail-kicker">YOUR JOURNEY</div><h2>At a glance</h2></div><button class="more-btn" aria-label="More">···</button></div>
+        <div class="progress-card"><div class="progress-top"><span>CHAPTER PROGRESS</span><b id="chapterProgress">01 / 05</b></div><div class="progress-track"><i id="chapterFill"></i></div><div class="progress-bottom"><span id="progressRegion">Beginner Village</span><span id="progressPct">20%</span></div></div>
+        <div class="rail-section-title">ACTIVE QUESTS <button data-tab="quests">VIEW ALL <span>→</span></button></div>
+        <div id="miniQuests" class="mini-quests"></div>
+        <div class="rail-section-title roster-title">YOUR PARTY <span id="partyPower">POWER 0</span></div>
+        <div id="partyList" class="party-list"></div>
+        <div class="rail-tip"><span class="tip-icon">✦</span><div><b>TRAVELER'S TIP</b><p id="tipText">Heroes fight while you plan your next move. Upgrade them to push further.</p></div></div>
+      </aside>
+    </div>
+    <div id="toast" class="toast" role="status"></div>
+    <div id="modalRoot"></div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
