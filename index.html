@@ -37,7 +37,7 @@
       </div>
 
       <div class="top-actions">
-        <div class="resource" title="Dawn Essence — earned in battle, spent on ascension">
+        <div class="resource" title="Dawn Essence — earned in battle, spent on summons">
           <span class="resource-gem" aria-hidden="true"></span>
           <div>
             <small>DAWN ESSENCE</small>
@@ -116,7 +116,7 @@
       </div>
 
       <div class="hero-heading">
-        <span class="hero-overline" id="heroEpithet">THE FIRST VOW</span>
+        <span class="hero-overline"><span id="heroEpithet">THE FIRST VOW</span><i class="hero-level">LV <b id="panelLevel">1</b></i></span>
         <h2 id="heroName">SERAPHINE <em>VALE</em></h2>
         <p id="heroClass">Dawnblade Paladin · Keeper of the Last Hearth</p>
       </div>
@@ -185,7 +185,7 @@
 
       <div class="panel-guide">
         <div class="guide-rule"><span>THE VIGIL</span><i></i></div>
-        <p>Strike to gather <b>Resolve</b>. At full resolve, unleash <b>Last Light</b>. Gather <b>Dawn Essence</b> to answer the next vow.</p>
+        <p>Strike to gather <b>Resolve</b>. At full resolve, unleash <b>Last Light</b>. Earn <b>experience</b> in battle, then reach the vow's level to ascend.</p>
         <div class="guide-keys">
           <span><kbd>1</kbd> STRIKE</span>
           <span><kbd>2</kbd> SKILL</span>
@@ -198,11 +198,11 @@
         <div class="next-copy">
           <span id="nextLabel">NEXT VOW</span>
           <b id="nextName">Cinder Knight</b>
-          <small id="nextHint">Gather 180 Dawn Essence</small>
+          <small id="nextHint">Reach level 2 to answer</small>
         </div>
         <button type="button" class="ascend-button" id="btnEvolve">
           <span class="ascend-glyph" aria-hidden="true">✦</span>
-          <span class="ascend-label"><b>ASCEND</b><small id="evolveCost">180 ESSENCE</small></span>
+          <span class="ascend-label"><b>ASCEND</b><small id="evolveCost">LV 2 REQUIRED</small></span>
         </button>
       </div>
     </aside>
@@ -210,7 +210,7 @@
     <footer class="action-dock" aria-label="Combat controls">
       <div class="vitals">
         <div class="vitals-head">
-          <span><b id="vitalStage">I</b> <span id="vitalsName">SERAPHINE VALE</span></span>
+          <span><b id="vitalStage">I</b> <span id="vitalsName">SERAPHINE VALE</span> <em class="vitals-level">LV <b id="vitalsLevel">1</b></em></span>
           <span class="vitals-hp" id="hpText">100 / 100</span>
         </div>
         <div class="bar health-bar"><div class="bar-track"><i id="hpBar"></i><span class="bar-shine"></span></div></div>
@@ -332,6 +332,19 @@
               <div><span>POWER</span><b id="lobbyPower">13</b></div>
               <div><span>DAWN ESSENCE</span><b id="lobbyEssence">0</b></div>
             </div>
+
+            <div class="lobby-progress">
+              <div class="lobby-level-head">
+                <span>LEVEL <b id="lobbyLevel">1</b></span>
+                <small id="lobbyXp">0 / 110 XP</small>
+              </div>
+              <div class="level-track"><i id="lobbyXpBar"></i></div>
+            </div>
+
+            <button type="button" class="lobby-ascend" id="btnLobbyEvolve">
+              <span class="lobby-ascend-glyph" aria-hidden="true">✦</span>
+              <span class="lobby-ascend-copy"><b>ASCEND</b><small id="lobbyAscendHint">CINDER KNIGHT · LV 2</small></span>
+            </button>
           </div>
         </section>
 
@@ -345,7 +358,7 @@
 
           <div class="lobby-note">
             <span aria-hidden="true">✦</span>
-            <p>Gather <b>Dawn Essence</b> to answer the next vow. Ascension restores your vitality and tempers your blade.</p>
+            <p>Win trials to earn <b>experience</b>. Reach the required <b>level</b> to answer the next vow. Ascension restores your vitality and tempers your blade.</p>
           </div>
         </section>
 
@@ -469,6 +482,7 @@
 
           <div class="codex-footer">
             <div class="codex-statline">
+              <span>LEVEL <b id="codexLevel">1</b></span>
               <span>POWER <b id="codexPower">12</b></span>
               <span>VITALITY <b id="codexVitality">100</b></span>
               <span>ASCENSION <b id="codexAscension">I / V</b></span>
@@ -489,6 +503,9 @@
       <div class="victory-reward">
         <span class="resource-gem"></span>
         <div><small>DAWN ESSENCE</small><b id="victoryEssence">+180</b></div>
+        <span class="reward-divider" aria-hidden="true"></span>
+        <span class="reward-xp" aria-hidden="true">✦</span>
+        <div><small>EXPERIENCE</small><b id="victoryXp">+150</b></div>
       </div>
       <button type="button" class="victory-next" id="btnNextTrial">DESCEND DEEPER <span>→</span></button>
     </div>

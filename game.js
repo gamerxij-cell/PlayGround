@@ -117,6 +117,17 @@
     },
   ];
 
+  // ── Level progression ───────────────────────────────────────────────────
+  const LEVELING = {
+    max: 20,
+    // Experience required to advance from a given level.
+    xpToNext: (level) => 110 + (level - 1) * 30,
+    hpPerLevel: 0.085,
+    atkPerLevel: 0.065,
+    stageRequirements: [1, 2, 4, 6, 8],
+  };
+  const stageLevelReq = (stage) => LEVELING.stageRequirements[stage] ?? 1;
+
   const BOSSES = [
     {
       name: "Mournhusk",
@@ -637,12 +648,82 @@
       atk: Math.round(base.atk * (hero.atkMul || 1)),
       power: Math.round(base.power * (hero.atkMul || 1)),
       cost: base.cost,
+      levelReq: stageLevelReq(stage),
     };
+  }
+
+  // Apply the active character's level to a form's base stats.
+  function getScaledHeroStage(hero, stage, level = state.level) {
+    const base = getHeroStage(hero, stage);
+    const steps = Math.max(0, (level || 1) - 1);
+    const hpMul = 1 + steps * LEVELING.hpPerLevel;
+    const atkMul = 1 + steps * LEVELING.atkPerLevel;
+    return {
+      ...base,
+      maxHp: Math.round(base.maxHp * hpMul),
+      atk: Math.round(base.atk * atkMul),
+      power: Math.round(base.power * atkMul),
+    };
+  }
+
+  function xpNeeded(level = state.level) {
+    return level >= LEVELING.max ? 0 : LEVELING.xpToNext(level);
+  }
+
+  function xpSnapshot() {
+    if (state.level >= LEVELING.max) return { text: "MAX LEVEL", pct: 100 };
+    const need = Math.max(1, xpNeeded());
+    return { text: `${money(state.xp)} / ${money(need)} XP`, pct: clamp(state.xp / need) * 100 };
+  }
+
+  function grantXp(amount) {
+    if (state.level >= LEVELING.max || amount <= 0) return 0;
+    state.xp += Math.round(amount);
+    let gained = 0;
+    while (state.level < LEVELING.max) {
+      const need = xpNeeded();
+      if (state.xp < need) break;
+      state.xp -= need;
+      state.level += 1;
+      gained += 1;
+    }
+    if (!gained) return 0;
+
+    const prevMax = state.maxHp;
+    const s = getScaledHeroStage(getActiveHero(), state.stage);
+    state.maxHp = s.maxHp;
+    state.hp = Math.min(
+      state.maxHp,
+      Math.max(1, state.hp + Math.max(0, state.maxHp - prevMax) + Math.round(state.maxHp * 0.18))
+    );
+    if (state.phase === "battle") {
+      addFloat(layout.heroX, layout.heroY - 74 * layout.heroScale, "LEVEL UP", "#ffe4a3", true);
+      spawnSparks(layout.heroX, layout.heroY - 40 * layout.heroScale, "#ffe3a0", 26, 65, 2);
+      state.flash = Math.max(state.flash, 0.2);
+      state.flashColor = "255, 233, 180";
+      state.resolve = Math.min(100, state.resolve + 18);
+    }
+    const nextStage =
+      state.stage < STAGES.length - 1 ? getHeroStage(getActiveHero(), state.stage + 1) : null;
+    const ready = Boolean(nextStage && state.level >= nextStage.levelReq);
+    sfx("evolve");
+    syncIdentity();
+    updateHUD();
+    if (state.phase === "lobby") updateLobby();
+    showToast(
+      ready
+        ? `Level ${state.level} reached. ${nextStage.name} awaits your ascension.`
+        : `Level ${state.level} reached. Power and vitality rise.`,
+      3200
+    );
+    return gained;
   }
 
   // ── State ───────────────────────────────────────────────────────────────
   const state = {
     stage: 0,
+    level: 1,
+    xp: 0,
     heroId: HEROES[0].id,
     ownedHeroes: ["seraphine"],
     gachaPulls: 0,
@@ -3388,6 +3469,8 @@
     heroEpithet: $("#heroEpithet"),
     heroClass: $("#heroClass"),
     heroQuote: $("#heroQuote"),
+    panelLevel: $("#panelLevel"),
+    vitalsLevel: $("#vitalsLevel"),
     traitWeapon: $("#traitWeapon"),
     traitElement: $("#traitElement"),
     traitStyle: $("#traitStyle"),
@@ -3435,6 +3518,7 @@
     victoryTitle: $("#victoryTitle"),
     victoryCopy: $("#victoryCopy"),
     victoryEssence: $("#victoryEssence"),
+    victoryXp: $("#victoryXp"),
     btnNextTrial: $("#btnNextTrial"),
     btnRise: $("#btnRise"),
     titleScreen: $("#titleScreen"),
@@ -3449,6 +3533,11 @@
     lobbyHp: $("#lobbyHp"),
     lobbyPower: $("#lobbyPower"),
     lobbyEssence: $("#lobbyEssence"),
+    lobbyLevel: $("#lobbyLevel"),
+    lobbyXp: $("#lobbyXp"),
+    lobbyXpBar: $("#lobbyXpBar"),
+    btnLobbyEvolve: $("#btnLobbyEvolve"),
+    lobbyAscendHint: $("#lobbyAscendHint"),
     lobbyTrialCount: $("#lobbyTrialCount"),
     lobbyTrialName: $("#lobbyTrialName"),
     lobbyTrialPlace: $("#lobbyTrialPlace"),
@@ -3487,10 +3576,10 @@
 
   function syncIdentity() {
     const hero = getActiveHero();
-    const s = getHeroStage(hero, state.stage);
+    const s = getScaledHeroStage(hero, state.stage);
     ui.heroName.innerHTML = `${hero.first} <em>${hero.last}</em>`;
     ui.nameplateName.textContent = hero.name;
-    ui.stageLabel.textContent = `EVOLUTION ${s.numeral}`;
+    ui.stageLabel.textContent = `EVOLUTION ${s.numeral} · LV ${state.level}`;
     ui.stageTitle.textContent = s.name;
     ui.stageElement.textContent = s.element;
     ui.heroEpithet.textContent = s.epithet;
@@ -3503,15 +3592,19 @@
     ui.vitalStage.textContent = s.numeral;
     ui.vitalsName.textContent = hero.name.toUpperCase();
     ui.evolveShortStage.textContent = `EVOLUTION ${s.numeral}`;
+    ui.panelLevel.textContent = state.level;
+    ui.vitalsLevel.textContent = state.level;
     $("#vigilRank").textContent = s.numeral;
     $$(".evo-row").forEach((row, i) => {
       const form = getHeroForm(hero, i);
+      const req = stageLevelReq(i);
       row.classList.toggle("is-current", i === state.stage);
       row.classList.toggle("is-unbound", i > state.stage);
+      row.classList.toggle("is-ready", i === state.stage + 1 && state.level >= req);
       row.querySelector(".evo-copy b").textContent = form.name;
       row.querySelector(".evo-copy small").textContent = form.epithet;
       const st = row.querySelector(".evo-state");
-      st.textContent = i <= state.stage ? "BOUND" : "UNBOUND";
+      st.textContent = i <= state.stage ? "BOUND" : `LV ${req}`;
     });
     $$(".mobile-forms button").forEach((b, i) => {
       b.classList.toggle("is-current", i === state.stage);
@@ -3521,13 +3614,16 @@
 
     const next = state.stage < STAGES.length - 1 ? getHeroStage(hero, state.stage + 1) : null;
     if (next) {
-      ui.nextLabel.textContent = "NEXT VOW";
+      const ready = state.level >= next.levelReq;
+      ui.nextLabel.textContent = ready ? "VOW READY" : "NEXT VOW";
       ui.nextName.textContent = next.name;
-      ui.nextHint.textContent = `Gather ${money(next.cost)} Dawn Essence`;
-      ui.evoCost.textContent = `${money(next.cost)} ESSENCE`;
-      ui.evolveShortCost.textContent = money(next.cost);
-      ui.btnEvolve.disabled = false;
-      ui.btnEvolveMobile.disabled = false;
+      ui.nextHint.textContent = ready
+        ? `Level ${next.levelReq} reached · ascend now`
+        : `Reach level ${next.levelReq} to answer (${state.level}/${next.levelReq})`;
+      ui.evoCost.textContent = ready ? "READY" : `LV ${next.levelReq} REQUIRED`;
+      ui.evolveShortCost.textContent = ready ? "✦" : `LV ${next.levelReq}`;
+      ui.btnEvolve.disabled = !ready;
+      ui.btnEvolveMobile.disabled = !ready;
     } else {
       ui.nextLabel.textContent = "APOTHEOSIS";
       ui.nextName.textContent = "The vow is complete";
@@ -3567,15 +3663,34 @@
 
   function updateLobby() {
     const hero = getActiveHero();
-    const s = getHeroStage(hero, state.stage);
+    const s = getScaledHeroStage(hero, state.stage);
+    const xp = xpSnapshot();
     const boss = getBoss();
     ui.lobbyHeroName.innerHTML = `${hero.first} <em>${hero.last}</em>`;
     ui.lobbyClass.textContent = hero.className;
-    ui.lobbyForm.textContent = `${s.name} · Evolution ${s.numeral}`;
+    ui.lobbyForm.textContent = `${s.name} · Evolution ${s.numeral} · Level ${state.level}`;
     ui.lobbyQuote.textContent = `“${s.quote}”`;
     ui.lobbyHp.textContent = s.maxHp;
     ui.lobbyPower.textContent = s.power;
     ui.lobbyEssence.textContent = money(state.essence);
+    ui.lobbyLevel.textContent = state.level;
+    ui.lobbyXp.textContent = xp.text;
+    ui.lobbyXpBar.style.width = `${xp.pct}%`;
+
+    const next = state.stage < STAGES.length - 1 ? getHeroStage(hero, state.stage + 1) : null;
+    if (next) {
+      const ready = state.level >= next.levelReq;
+      ui.btnLobbyEvolve.disabled = !ready;
+      ui.btnLobbyEvolve.classList.toggle("is-ready", ready);
+      ui.lobbyAscendHint.textContent = ready
+        ? `${next.name.toUpperCase()} · READY`
+        : `${next.name.toUpperCase()} · LV ${next.levelReq}`;
+    } else {
+      ui.btnLobbyEvolve.disabled = true;
+      ui.btnLobbyEvolve.classList.remove("is-ready");
+      ui.lobbyAscendHint.textContent = "THE VOW IS COMPLETE";
+    }
+
     ui.lobbyTrialCount.textContent = `TRIAL ${roman[state.bossIndex]} OF ${roman[BOSSES.length - 1]}${
       state.bossCycle > 0 ? ` · CYCLE ${state.bossCycle + 1}` : ""
     }`;
@@ -3649,7 +3764,7 @@
       return;
     }
     state.heroId = id;
-    const s = getHeroStage(hero, state.stage);
+    const s = getScaledHeroStage(hero, state.stage);
     state.maxHp = s.maxHp;
     state.hp = state.maxHp;
     state.anim = { type: "idle", t: 0, dur: 0 };
@@ -3756,7 +3871,8 @@
     ui.lobby.hidden = true;
     ui.titleScreen.hidden = false;
     state.phase = "title";
-    const started = state.bossIndex > 0 || state.stage > 0 || state.essence > 0;
+    const started =
+      state.bossIndex > 0 || state.stage > 0 || state.essence > 0 || state.level > 1 || state.xp > 0;
     ui.playHint.textContent = started ? "CONTINUE THE VIGIL" : "BEGIN THE VIGIL";
     ui.btnPlay.focus({ preventScroll: true });
   }
@@ -3823,10 +3939,11 @@
     ui.btnSpecial.setAttribute("aria-disabled", String(!battleReady));
     ui.btnUltimate.setAttribute("aria-disabled", String(!battleReady || ultLocked));
 
-    const canAfford =
-      state.stage < STAGES.length - 1 && state.essence >= getHeroStage(getActiveHero(), state.stage + 1).cost;
-    ui.btnEvolve.classList.toggle("is-affordable", canAfford);
-    ui.btnEvolveMobile.classList.toggle("is-affordable", canAfford);
+    const nextStage =
+      state.stage < STAGES.length - 1 ? getHeroStage(getActiveHero(), state.stage + 1) : null;
+    const canEvolve = Boolean(nextStage && state.level >= nextStage.levelReq);
+    ui.btnEvolve.classList.toggle("is-affordable", canEvolve);
+    ui.btnEvolveMobile.classList.toggle("is-affordable", canEvolve);
   }
 
   function setAbility(button, cdLabel, cooldown, locked, ready) {
@@ -3884,7 +4001,7 @@
       return;
     }
 
-    const stage = getHeroStage(getActiveHero(), state.stage);
+    const stage = getScaledHeroStage(getActiveHero(), state.stage);
     const hx = layout.heroX;
     const hy = layout.heroY - 43 * layout.heroScale;
     const ex = layout.enemyX;
@@ -3970,12 +4087,13 @@
 
   function hitBoss(mult, x, y, isUltimate) {
     if (state.phase !== "battle") return;
-    const stage = getHeroStage(getActiveHero(), state.stage);
+    const stage = getScaledHeroStage(getActiveHero(), state.stage);
     const crit = Math.random() < (isUltimate ? 0.18 : 0.1);
     let dmg = stage.atk * mult * rand(0.92, 1.08);
     if (crit) dmg *= 1.55;
     dmg = Math.max(1, Math.round(dmg));
     state.bossHp = Math.max(0, state.bossHp - dmg);
+    grantXp(3);
     state.enemyFlash = 0.13;
     state.combo += 1;
     state.comboTimer = 1.7;
@@ -4071,7 +4189,9 @@
     state.finalVictory = final;
     const boss = getBoss();
     const reward = boss.reward + state.stage * 28;
+    const xpReward = state.level >= LEVELING.max ? 0 : 150 + state.bossIndex * 45 + state.bossCycle * 40;
     state.essence += reward;
+    if (xpReward) grantXp(xpReward);
     flashEssence();
     ui.victoryKicker.textContent = final ? "THE HOLLOW COURT IS UNMADE" : `TRIAL ${roman[state.bossIndex]} COMPLETE`;
     ui.victoryTitle.textContent = final ? "THE DAWN ENDURES" : boss.victoryTitle;
@@ -4079,6 +4199,7 @@
       ? `${getActiveHero().name} stands where the last king fell, and dawn pours through the shattered spire. The vow is kept. The kingdom remembers how to breathe.`
       : boss.victoryCopy;
     ui.victoryEssence.textContent = `+${reward}`;
+    ui.victoryXp.textContent = xpReward ? `+${xpReward}` : "MAX";
     ui.btnNextTrial.innerHTML = final ? `BEGIN A NEW VIGIL <span>✦</span>` : `DESCEND DEEPER <span>→</span>`;
     ui.victoryOverlay.hidden = false;
     syncIdentity();
@@ -4145,35 +4266,45 @@
   }
 
   function evolve() {
-    if (state.phase !== "battle" || state.codexOpen) return;
+    if (state.codexOpen) return;
+    if (state.phase !== "battle" && state.phase !== "lobby") return;
     if (state.stage >= STAGES.length - 1) {
       showToast(`${getActiveHero().name} has already answered the final vow.`);
       return;
     }
     const next = getHeroStage(getActiveHero(), state.stage + 1);
-    if (state.essence < next.cost) {
-      showToast(`The ${next.name} vow requires ${next.cost} Dawn Essence. You have ${state.essence}.`);
+    if (state.level < next.levelReq) {
+      showToast(`${next.name} requires level ${next.levelReq}. You are level ${state.level}.`, 2800);
+      sfx("close");
       return;
     }
-    state.essence -= next.cost;
     state.stage += 1;
-    state.maxHp = next.maxHp;
+    const stats = getScaledHeroStage(getActiveHero(), state.stage);
+    state.maxHp = stats.maxHp;
     state.hp = state.maxHp;
     state.resolve = Math.min(100, state.resolve + 25);
-    state.transformTimer = 1.65;
-    state.actionLock = 1.65;
-    state.anim = { type: "evolve", t: 0, dur: 1.65 };
-    state.flash = 0.58;
-    state.flashColor = "255, 233, 180";
-    state.shake = 4.6;
-    pushEffect("evolve", layout.heroX, layout.heroY, 1.7, state.stage, { scale: layout.heroScale });
-    spawnSparks(layout.heroX, layout.heroY - 42 * layout.heroScale, "#ffe3a0", 38, 80, 2);
-    state.enemyTimer = Math.max(state.enemyTimer, 1.2);
-    state.pending = [];
-    sfx("evolve");
+    if (state.phase === "battle") {
+      state.transformTimer = 1.65;
+      state.actionLock = 1.65;
+      state.anim = { type: "evolve", t: 0, dur: 1.65 };
+      state.flash = 0.58;
+      state.flashColor = "255, 233, 180";
+      state.shake = 4.6;
+      pushEffect("evolve", layout.heroX, layout.heroY, 1.7, state.stage, { scale: layout.heroScale });
+      spawnSparks(layout.heroX, layout.heroY - 42 * layout.heroScale, "#ffe3a0", 38, 80, 2);
+      state.enemyTimer = Math.max(state.enemyTimer, 1.2);
+      state.pending = [];
+      sfx("evolve");
+      showToast(`${next.name} awakened. The vow takes root.`, 3000);
+    } else {
+      state.flash = 0.24;
+      state.flashColor = "255, 233, 180";
+      sfx("evolve");
+      showToast(`${next.name} awakened. The vow takes root.`, 3000);
+      updateLobby();
+    }
     syncIdentity();
     updateHUD();
-    showToast(`${next.name} awakened. The vow takes root.`, 3000);
   }
 
   // ── Codex ───────────────────────────────────────────────────────────────
@@ -4212,7 +4343,7 @@
 
   function updateCodexUI() {
     const hero = getActiveHero();
-    const stage = getHeroStage(hero, state.codexStage);
+    const stage = getScaledHeroStage(hero, state.codexStage);
     $("#codexHeroName").innerHTML = `${hero.first} <em>${hero.last}</em>`;
     $("#codexClass").textContent = hero.className;
     $("#codexIdentityClass").textContent = hero.className.split("·")[0].trim();
@@ -4224,13 +4355,14 @@
     $("#codexDescription").textContent = stage.description;
     $("#codexPower").textContent = stage.atk;
     $("#codexVitality").textContent = stage.maxHp;
+    $("#codexLevel").textContent = state.level;
     $("#codexAscension").textContent = `${stage.numeral} / ${roman[STAGES.length - 1]}`;
     $("#codexFormState").textContent =
       state.codexStage === state.stage
         ? "BOUND TO THE VIGIL"
         : state.codexStage < state.stage
           ? "ECHO OF AN OLD VOW"
-          : "ECHO OF A VOW UNBOUND";
+          : `REQUIRES LEVEL ${stageLevelReq(state.codexStage)}`;
     $$("[data-codex-stage]").forEach((b, i) => {
       b.querySelector("small").textContent = getHeroForm(hero, i).name;
       b.classList.toggle("is-active", i === state.codexStage);
@@ -4530,6 +4662,7 @@
     });
     ui.btnLobbyBack.addEventListener("click", showTitle);
     ui.btnEnterTrial.addEventListener("click", enterTrial);
+    ui.btnLobbyEvolve.addEventListener("click", evolve);
     ui.btnGacha1.addEventListener("click", () => pullGacha(1));
     ui.btnGacha10.addEventListener("click", () => pullGacha(10));
     ui.heroRoster.addEventListener("click", (event) => {
@@ -4549,6 +4682,8 @@
       if (state.phase === "lobby") {
         if (e.key === "Escape") {
           showTitle();
+        } else if (e.key.toLowerCase() === "e") {
+          evolve();
         } else if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           enterTrial();
@@ -4576,10 +4711,12 @@
   // ── Boot ────────────────────────────────────────────────────────────────
   function boot() {
     resize();
-    state.essence = 7000;
-    state.bossIndex = 3;
-    state.stage = 4;
-    const start = getHeroStage(getActiveHero(), state.stage);
+    state.essence = 0;
+    state.level = 1;
+    state.xp = 0;
+    state.bossIndex = 0;
+    state.stage = 0;
+    const start = getScaledHeroStage(getActiveHero(), state.stage);
     state.maxHp = start.maxHp;
     state.hp = state.maxHp;
     syncIdentity();
