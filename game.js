@@ -119,12 +119,12 @@
 
   // ── Level progression ───────────────────────────────────────────────────
   const LEVELING = {
-    max: 20,
+    max: 100,
     // Experience required to advance from a given level.
-    xpToNext: (level) => 110 + (level - 1) * 30,
-    hpPerLevel: 0.085,
-    atkPerLevel: 0.065,
-    stageRequirements: [1, 2, 4, 6, 8],
+    xpToNext: (level) => 32 + (level - 1) * 2,
+    hpPerLevel: 0.02,
+    atkPerLevel: 0.012,
+    stageRequirements: [1, 2, 40, 60, 80],
   };
   const stageLevelReq = (stage) => LEVELING.stageRequirements[stage] ?? 1;
 
@@ -676,6 +676,27 @@
     return { text: `${money(state.xp)} / ${money(need)} XP`, pct: clamp(state.xp / need) * 100 };
   }
 
+  function saveActiveProgress() {
+    state.heroProgress[state.heroId] = {
+      level: state.level,
+      xp: state.xp,
+      stage: state.stage,
+    };
+  }
+
+  function loadHeroProgress(heroId) {
+    const progress = state.heroProgress[heroId] || { level: 1, xp: 0, stage: 0 };
+    state.level = progress.level;
+    state.xp = progress.xp;
+    state.stage = progress.stage;
+  }
+
+  function anyHeroProgress() {
+    return Object.values(state.heroProgress).some(
+      (progress) => progress.level > 1 || progress.xp > 0 || progress.stage > 0
+    );
+  }
+
   function grantXp(amount) {
     if (state.level >= LEVELING.max || amount <= 0) return 0;
     state.xp += Math.round(amount);
@@ -687,7 +708,10 @@
       state.level += 1;
       gained += 1;
     }
-    if (!gained) return 0;
+    if (!gained) {
+      saveActiveProgress();
+      return 0;
+    }
 
     const prevMax = state.maxHp;
     const s = getScaledHeroStage(getActiveHero(), state.stage);
@@ -716,6 +740,7 @@
         : `Level ${state.level} reached. Power and vitality rise.`,
       3200
     );
+    saveActiveProgress();
     return gained;
   }
 
@@ -724,6 +749,7 @@
     stage: 0,
     level: 1,
     xp: 0,
+    heroProgress: {},
     heroId: HEROES[0].id,
     ownedHeroes: ["seraphine"],
     gachaPulls: 0,
@@ -760,6 +786,11 @@
     codexStage: 0,
     codexMotion: "idle",
     codexAnim: { type: "idle", t: 0, dur: 0 },
+    summonOpen: false,
+    summonRevealed: false,
+    summonTimer: 0,
+    summonResults: [],
+    summonToast: "",
     toastTimer: 0,
     defeatTimer: 0,
     victoryTimer: 0,
@@ -3554,6 +3585,12 @@
     gacha10Cost: $("#gacha10Cost"),
     gachaResults: $("#gachaResults"),
     heroRoster: $("#heroRoster"),
+    summonScene: $("#summonScene"),
+    summonCards: $("#summonCards"),
+    summonStatus: $("#summonStatus"),
+    summonEmbers: $("#summonEmbers"),
+    btnSummonClaim: $("#btnSummonClaim"),
+    btnSummonSkip: $("#btnSummonSkip"),
   };
   const lobbyCtx = ui.lobbyCanvas.getContext("2d");
   lobbyCtx.imageSmoothingEnabled = false;
@@ -3734,10 +3771,13 @@
     ui.heroRoster.innerHTML = HEROES.map((hero) => {
       const owned = state.ownedHeroes.includes(hero.id);
       const isActive = hero.id === active.id;
+      const progress = state.heroProgress[hero.id] || { level: 1, stage: 0 };
+      const form = getHeroForm(hero, progress.stage);
+      const subtitle = owned ? `LV ${progress.level} · ${form.name}` : "SEALED VOW";
       return `
-        <button type="button" class="hero-chip${owned ? "" : " is-locked"}${isActive ? " is-active" : ""}" data-hero="${hero.id}" aria-pressed="${isActive}" aria-label="${owned ? hero.name : `${hero.name}, sealed`}">
+        <button type="button" class="hero-chip${owned ? "" : " is-locked"}${isActive ? " is-active" : ""}" data-hero="${hero.id}" aria-pressed="${isActive}" aria-label="${owned ? `${hero.name}, level ${progress.level}, ${form.name}` : `${hero.name}, sealed`}">
           <canvas class="hero-chip-canvas" width="42" height="54" data-hero-thumb="${hero.id}"></canvas>
-          <span class="hero-chip-copy"><b>${hero.name}</b><small>${owned ? hero.house : "SEALED VOW"}</small></span>
+          <span class="hero-chip-copy"><b>${hero.name}</b><small>${subtitle}</small></span>
           <span class="hero-chip-stars" aria-hidden="true">${"★".repeat(hero.rarity)}</span>
         </button>`;
     }).join("");
@@ -3745,12 +3785,13 @@
     $$(".hero-chip-canvas", ui.heroRoster).forEach((canvas) => {
       const hero = HEROES.find((item) => item.id === canvas.dataset.heroThumb);
       const owned = hero && state.ownedHeroes.includes(hero.id);
+      const progress = hero ? state.heroProgress[hero.id] || { level: 1, stage: 0 } : null;
       const c = canvas.getContext("2d");
       c.clearRect(0, 0, canvas.width, canvas.height);
       c.imageSmoothingEnabled = false;
       if (!hero) return;
       c.globalAlpha = owned ? 1 : 0.22;
-      drawHero(c, 21, 51, 0.55, 0, 0.8, { type: "idle", t: 0, dur: 0 }, { aura: false, hero });
+      drawHero(c, 21, 51, 0.55, progress.stage, 0.8, { type: "idle", t: 0, dur: 0 }, { aura: false, hero });
       c.globalAlpha = 1;
     });
   }
@@ -3763,7 +3804,9 @@
       sfx("close");
       return;
     }
+    saveActiveProgress();
     state.heroId = id;
+    loadHeroProgress(id);
     const s = getScaledHeroStage(hero, state.stage);
     state.maxHp = s.maxHp;
     state.hp = state.maxHp;
@@ -3773,7 +3816,7 @@
     buildThumbs();
     updateLobby();
     sfx("open");
-    showToast(`${hero.name} takes up the vigil.`, 2200);
+    showToast(`${hero.name} takes up the vigil at level ${state.level}.`, 2200);
   }
 
   function rollGachaHero(preferNew) {
@@ -3800,6 +3843,9 @@
     const isNew = !state.ownedHeroes.includes(hero.id);
     if (isNew) {
       state.ownedHeroes.push(hero.id);
+      if (!state.heroProgress[hero.id]) {
+        state.heroProgress[hero.id] = { level: 1, xp: 0, stage: 0 };
+      }
       return { hero, isNew, refund: 0 };
     }
     const rate = GACHA.rates.find((item) => item.rarity === hero.rarity);
@@ -3825,6 +3871,107 @@
     ui.gachaResults.classList.add("is-live");
   }
 
+  function buildSummonEmbers() {
+    ui.summonEmbers.innerHTML = Array.from({ length: 28 }, () => {
+      const x = (Math.random() * 100).toFixed(2);
+      const size = (1.5 + Math.random() * 2.8).toFixed(2);
+      const duration = (4 + Math.random() * 5).toFixed(2);
+      const delay = (-Math.random() * duration).toFixed(2);
+      const drift = Math.round(Math.random() * 160 - 80);
+      return `<i style="--x:${x}%;--s:${size}px;--d:${duration}s;--delay:${delay}s;--drift:${drift}px"></i>`;
+    }).join("");
+  }
+
+  function playSummonScene(results) {
+    state.summonResults = results;
+    state.summonOpen = true;
+    state.summonRevealed = false;
+    clearTimeout(state.summonTimer);
+    ui.summonCards.classList.toggle("is-single", results.length === 1);
+    ui.summonCards.innerHTML = results
+      .map((result, i) => {
+        const hero = result.hero;
+        return `
+          <div class="summon-card rarity-${hero.rarity}${result.isNew ? " is-new" : " is-echo"}" style="--i:${i}">
+            <canvas class="summon-card-canvas" width="72" height="96" data-summon-hero="${hero.id}" aria-hidden="true"></canvas>
+            <span class="summon-card-stars" aria-hidden="true">${"★".repeat(hero.rarity)}</span>
+            <b>${hero.name}</b>
+            <small>${result.isNew ? "NEW VOWBOUND" : `ECHO · +${result.refund} ESSENCE`}</small>
+          </div>`;
+      })
+      .join("");
+
+    $$(".summon-card-canvas", ui.summonCards).forEach((canvas) => {
+      const hero = HEROES.find((item) => item.id === canvas.dataset.summonHero);
+      if (!hero) return;
+      const progress = state.heroProgress[hero.id] || { stage: 0 };
+      const c = canvas.getContext("2d");
+      c.clearRect(0, 0, canvas.width, canvas.height);
+      c.imageSmoothingEnabled = false;
+      drawHero(c, 36, 92, 0.82, progress.stage, 0.8, { type: "idle", t: 0, dur: 0 }, { aura: true, hero });
+    });
+
+    ui.summonStatus.textContent =
+      results.length === 1
+        ? "One soul crosses the last hearth..."
+        : `${results.length} souls cross the last hearth...`;
+    ui.summonScene.hidden = false;
+    ui.summonScene.classList.remove("is-revealed");
+    ui.summonScene.classList.add("is-casting");
+    document.body.style.overflow = "hidden";
+    ui.btnSummonClaim.hidden = true;
+    ui.btnSummonSkip.hidden = false;
+    buildSummonEmbers();
+    sfx("summon");
+    state.summonTimer = setTimeout(revealSummon, 1500);
+    setTimeout(() => ui.btnSummonSkip.focus({ preventScroll: true }), 80);
+  }
+
+  function revealSummon() {
+    if (!state.summonOpen || state.summonRevealed) return;
+    state.summonRevealed = true;
+    clearTimeout(state.summonTimer);
+    ui.summonScene.classList.remove("is-casting");
+    ui.summonScene.classList.add("is-revealed");
+    ui.summonStatus.textContent =
+      state.summonResults.length === 1
+        ? "The covenant has answered."
+        : `${state.summonResults.length} vows have answered.`;
+    ui.btnSummonSkip.hidden = true;
+    ui.btnSummonClaim.hidden = false;
+    ui.btnSummonClaim.focus({ preventScroll: true });
+    sfx("victory");
+  }
+
+  function closeSummon() {
+    if (!state.summonOpen) return;
+    if (!state.summonRevealed) {
+      revealSummon();
+      return;
+    }
+    clearTimeout(state.summonTimer);
+    state.summonOpen = false;
+    state.summonRevealed = false;
+    ui.summonScene.hidden = true;
+    ui.summonScene.classList.remove("is-casting", "is-revealed");
+    document.body.style.overflow = "";
+    const results = state.summonResults;
+    state.summonResults = [];
+    renderGachaResults(results);
+    updateLobby();
+    if (state.summonToast) {
+      showToast(state.summonToast, 3000);
+      state.summonToast = "";
+    }
+    setTimeout(() => ui.btnGacha1.focus({ preventScroll: true }), 60);
+  }
+
+  function advanceSummon() {
+    if (!state.summonOpen) return;
+    if (state.summonRevealed) closeSummon();
+    else revealSummon();
+  }
+
   function pullGacha(count) {
     const cost = count === 10 ? GACHA.tenCost : GACHA.singleCost;
     if (state.essence < cost) {
@@ -3839,21 +3986,15 @@
       results.push(resolveGachaHero(hero));
     }
     const newOnes = results.filter((result) => result.isNew);
+    state.summonToast = newOnes.length
+      ? newOnes.length === 1
+        ? `${newOnes[0].hero.name} answers the covenant.`
+        : `${newOnes.length} heroes answer the covenant.`
+      : "Only echoes answer. Their essence returns to the hearth.";
     flashEssence();
     updateHUD();
     updateLobby();
-    renderGachaResults(results);
-    sfx("summon");
-    if (newOnes.length) {
-      showToast(
-        newOnes.length === 1
-          ? `${newOnes[0].hero.name} answers the covenant.`
-          : `${newOnes.length} heroes answer the covenant.`,
-        3000
-      );
-    } else {
-      showToast("Only echoes answer. Their essence returns to the hearth.", 2600);
-    }
+    playSummonScene(results);
   }
 
   function openLobby() {
@@ -3872,7 +4013,7 @@
     ui.titleScreen.hidden = false;
     state.phase = "title";
     const started =
-      state.bossIndex > 0 || state.stage > 0 || state.essence > 0 || state.level > 1 || state.xp > 0;
+      state.bossIndex > 0 || state.essence > 0 || anyHeroProgress();
     ui.playHint.textContent = started ? "CONTINUE THE VIGIL" : "BEGIN THE VIGIL";
     ui.btnPlay.focus({ preventScroll: true });
   }
@@ -4189,7 +4330,8 @@
     state.finalVictory = final;
     const boss = getBoss();
     const reward = boss.reward + state.stage * 28;
-    const xpReward = state.level >= LEVELING.max ? 0 : 150 + state.bossIndex * 45 + state.bossCycle * 40;
+    const xpReward =
+      state.level >= LEVELING.max ? 0 : Math.round(boss.reward * 3) + state.bossCycle * 600;
     state.essence += reward;
     if (xpReward) grantXp(xpReward);
     flashEssence();
@@ -4283,6 +4425,7 @@
     state.maxHp = stats.maxHp;
     state.hp = state.maxHp;
     state.resolve = Math.min(100, state.resolve + 25);
+    saveActiveProgress();
     if (state.phase === "battle") {
       state.transformTimer = 1.65;
       state.actionLock = 1.65;
@@ -4665,12 +4808,25 @@
     ui.btnLobbyEvolve.addEventListener("click", evolve);
     ui.btnGacha1.addEventListener("click", () => pullGacha(1));
     ui.btnGacha10.addEventListener("click", () => pullGacha(10));
+    ui.btnSummonClaim.addEventListener("click", closeSummon);
+    ui.btnSummonSkip.addEventListener("click", revealSummon);
+    ui.summonScene.addEventListener("click", (event) => {
+      if (event.target.closest("button")) return;
+      advanceSummon();
+    });
     ui.heroRoster.addEventListener("click", (event) => {
       const button = event.target.closest("[data-hero]");
       if (button) selectHero(button.dataset.hero);
     });
 
     window.addEventListener("keydown", (e) => {
+      if (state.summonOpen) {
+        if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          advanceSummon();
+        }
+        return;
+      }
       if (state.phase === "title") {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -4712,10 +4868,11 @@
   function boot() {
     resize();
     state.essence = 0;
-    state.level = 1;
-    state.xp = 0;
     state.bossIndex = 0;
-    state.stage = 0;
+    HEROES.forEach((hero) => {
+      state.heroProgress[hero.id] = { level: 1, xp: 0, stage: 0 };
+    });
+    loadHeroProgress(state.heroId);
     const start = getScaledHeroStage(getActiveHero(), state.stage);
     state.maxHp = start.maxHp;
     state.hp = state.maxHp;

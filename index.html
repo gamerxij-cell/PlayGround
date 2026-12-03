@@ -415,6 +415,25 @@
     </div>
   </div>
 
+  <div class="summon-scene" id="summonScene" role="dialog" aria-modal="true" aria-labelledby="summonTitle" hidden>
+    <div class="summon-backdrop" aria-hidden="true"></div>
+    <div class="summon-sky" aria-hidden="true"></div>
+    <div class="summon-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="summon-beam" aria-hidden="true"></div>
+    <div class="summon-embers" id="summonEmbers" aria-hidden="true"></div>
+
+    <div class="summon-shell">
+      <p class="summon-kicker">COVENANT OF EMBERS</p>
+      <h2 id="summonTitle">THE <em>VOW</em> ANSWERS</h2>
+      <p class="summon-status" id="summonStatus">The last hearth opens its eye...</p>
+
+      <div class="summon-cards" id="summonCards"></div>
+
+      <button type="button" class="summon-claim" id="btnSummonClaim" hidden>CLAIM THE VOW <span aria-hidden="true">✦</span></button>
+      <button type="button" class="summon-skip" id="btnSummonSkip">TAP TO REVEAL</button>
+    </div>
+  </div>
+
   <div class="codex" id="codex" role="dialog" aria-modal="true" aria-labelledby="codexHeroName" hidden>
     <div class="codex-backdrop" data-close-codex></div>
     <div class="codex-shell">
