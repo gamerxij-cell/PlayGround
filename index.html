@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0a0910" />
   <title>Fallen Kingdom — Ember Testament</title>
-  <meta name="description" content="Fallen Kingdom: Ember Testament — a playable pixel-art fantasy RPG. Guide Seraphine Vale through five evolution forms against the Hollow Court." />
+  <meta name="description" content="Fallen Kingdom: Ember Testament — a playable pixel-art fantasy RPG. Guide six vowbound heroes through five evolution forms against seven trials of the Hollow Court." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0810'/%3E%3Cpath d='M32 8l5 15 15-5-8 14 14 6-16 3 2 16-12-11-11 11 2-16-16-3 14-6-8-14 15 5z' fill='%23d1ad6d'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -59,7 +59,7 @@
       <section class="boss-hud" id="bossHud" aria-live="polite">
         <div class="boss-meta">
           <span class="trial-label"><i class="skull-mark">✦</i> <span id="trialLabel">TRIAL I</span> &nbsp;·&nbsp; THE HOLLOW COURT</span>
-          <span class="boss-count" id="bossCount">01 / 03</span>
+          <span class="boss-count" id="bossCount">01 / 07</span>
         </div>
         <div class="boss-name-row">
           <h2 id="bossName">Mournhusk</h2>
@@ -83,7 +83,7 @@
       <div class="hero-nameplate" id="heroNameplate">
         <span class="nameplate-stage" id="nameplateStage">EVOLUTION I</span>
         <div class="nameplate-row">
-          <h3>Seraphine Vale</h3>
+          <h3 id="nameplateName">Seraphine Vale</h3>
           <span class="nameplate-diamond">◆</span>
           <span id="nameplateTitle">Ember Squire</span>
         </div>
@@ -117,7 +117,7 @@
 
       <div class="hero-heading">
         <span class="hero-overline" id="heroEpithet">THE FIRST VOW</span>
-        <h2>SERAPHINE <em>VALE</em></h2>
+        <h2 id="heroName">SERAPHINE <em>VALE</em></h2>
         <p id="heroClass">Dawnblade Paladin · Keeper of the Last Hearth</p>
       </div>
 
@@ -198,11 +198,11 @@
         <div class="next-copy">
           <span id="nextLabel">NEXT VOW</span>
           <b id="nextName">Cinder Knight</b>
-          <small id="nextHint">Gather 60 Dawn Essence</small>
+          <small id="nextHint">Gather 180 Dawn Essence</small>
         </div>
         <button type="button" class="ascend-button" id="btnEvolve">
           <span class="ascend-glyph" aria-hidden="true">✦</span>
-          <span class="ascend-label"><b>ASCEND</b><small id="evolveCost">60 ESSENCE</small></span>
+          <span class="ascend-label"><b>ASCEND</b><small id="evolveCost">180 ESSENCE</small></span>
         </button>
       </div>
     </aside>
@@ -210,7 +210,7 @@
     <footer class="action-dock" aria-label="Combat controls">
       <div class="vitals">
         <div class="vitals-head">
-          <span><b id="vitalStage">I</b> SERAPHINE VALE</span>
+          <span><b id="vitalStage">I</b> <span id="vitalsName">SERAPHINE VALE</span></span>
           <span class="vitals-hp" id="hpText">100 / 100</span>
         </div>
         <div class="bar health-bar"><div class="bar-track"><i id="hpBar"></i><span class="bar-shine"></span></div></div>
@@ -254,12 +254,155 @@
       <button type="button" class="evolve-shortcut" id="btnEvolveMobile">
         <span class="shortcut-sigil">✦</span>
         <span><small id="evolveShortStage">EVOLUTION I</small><b>ASCEND</b></span>
-        <em id="evolveShortCost">60</em>
+        <em id="evolveShortCost">180</em>
       </button>
     </footer>
   </div>
 
-  <div class="codex" id="codex" role="dialog" aria-modal="true" aria-labelledby="codexTitle" hidden>
+  <div class="title-screen" id="titleScreen" role="dialog" aria-modal="true" aria-labelledby="titleHeading">
+    <div class="title-haze" aria-hidden="true"></div>
+    <div class="title-embers" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+
+    <div class="title-frame">
+      <p class="title-overline">THE ASHEN CHRONICLE PRESENTS</p>
+
+      <div class="title-sigil" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <path d="M32 4 38 18 52 12 47 27 62 32 47 37 52 52 38 46 32 60 26 46 12 52 17 37 2 32 17 27 12 12 26 18Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M32 18 36 29 47 32 36 35 32 46 28 35 17 32 28 29Z" fill="currentColor" opacity=".72"/>
+          <circle cx="32" cy="32" r="5.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
+        </svg>
+      </div>
+
+      <h1 id="titleHeading">FALLEN <em>KINGDOM</em></h1>
+      <p class="title-sub">EMBER TESTAMENT</p>
+
+      <p class="title-tagline">Five vows. One last hearth.<br />The Hollow Court is waiting.</p>
+
+      <button type="button" class="play-button" id="btnPlay">
+        <span class="play-tri" aria-hidden="true"></span>
+        <span class="play-copy"><b>PLAY</b><small id="playHint">BEGIN THE VIGIL</small></span>
+      </button>
+
+      <p class="title-prompt"><kbd>ENTER</kbd> TO BEGIN</p>
+    </div>
+
+    <div class="title-foot" aria-hidden="true">
+      <span>ACT I · THE LAST HEARTH</span>
+      <i>✦</i>
+      <span>A PIXEL-ART FANTASY RPG</span>
+    </div>
+  </div>
+
+  <div class="lobby" id="lobby" role="dialog" aria-modal="true" aria-labelledby="lobbyTitle" hidden>
+    <div class="lobby-shell">
+      <div class="lobby-ornament tl" aria-hidden="true"></div>
+      <div class="lobby-ornament tr" aria-hidden="true"></div>
+      <div class="lobby-ornament bl" aria-hidden="true"></div>
+      <div class="lobby-ornament br" aria-hidden="true"></div>
+
+      <header class="lobby-head">
+        <div>
+          <span class="lobby-kicker">THE LAST HEARTH · VIGIL MUSTER</span>
+          <h2 id="lobbyTitle">THE <em>VIGIL</em></h2>
+          <p>Take up the vow. The Hollow Court waits beyond the nave.</p>
+        </div>
+        <button type="button" class="lobby-back" id="btnLobbyBack"><span aria-hidden="true">←</span> TITLE</button>
+      </header>
+
+      <div class="lobby-body">
+        <section class="lobby-hero" aria-label="Your hero">
+          <div class="lobby-portrait">
+            <span class="lobby-portrait-ring" aria-hidden="true"></span>
+            <canvas id="lobbyCanvas" width="300" height="390" aria-label="Seraphine Vale preview"></canvas>
+            <span class="lobby-portrait-base" aria-hidden="true"></span>
+          </div>
+
+          <div class="lobby-hero-copy">
+            <span class="lobby-label">YOUR VOW</span>
+            <h3 id="lobbyHeroName">SERAPHINE <em>VALE</em></h3>
+            <p class="lobby-class" id="lobbyClass">Dawnblade Paladin</p>
+            <p class="lobby-form" id="lobbyForm">Ember Squire · Evolution I</p>
+            <blockquote class="lobby-quote" id="lobbyQuote">“I will not let the dark inherit her.”</blockquote>
+
+            <div class="lobby-stats">
+              <div><span>VITALITY</span><b id="lobbyHp">110</b></div>
+              <div><span>POWER</span><b id="lobbyPower">13</b></div>
+              <div><span>DAWN ESSENCE</span><b id="lobbyEssence">0</b></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="lobby-trials" aria-label="The Hollow Court trials">
+          <div class="lobby-section-head">
+            <span>THE HOLLOW COURT</span>
+            <small id="lobbyTrialCount">TRIAL I OF VII</small>
+          </div>
+
+          <div class="trial-list" id="lobbyTrials"></div>
+
+          <div class="lobby-note">
+            <span aria-hidden="true">✦</span>
+            <p>Gather <b>Dawn Essence</b> to answer the next vow. Ascension restores your vitality and tempers your blade.</p>
+          </div>
+        </section>
+
+        <section class="lobby-gacha" aria-label="Covenant of Embers summons">
+          <div class="lobby-section-head">
+            <span>COVENANT OF EMBERS</span>
+            <small id="gachaCount">1 / 6 VOWBOUND</small>
+          </div>
+
+          <div class="gacha-body">
+            <div class="gacha-banner">
+              <span class="gacha-banner-kicker">FEATURED VOW</span>
+              <b id="gachaFeatured">YVAINE SOL</b>
+              <small>★ ★ ★ ★ ★ · THE DAWNBRINGER</small>
+              <p id="gachaHint">Spend Dawn Essence to call a new hero to the hearth. Duplicates return essence.</p>
+            </div>
+
+            <div class="gacha-actions">
+              <button type="button" class="gacha-button" id="btnGacha1">
+                <span class="gacha-glyph" aria-hidden="true">✦</span>
+                <span class="gacha-copy"><b>SUMMON</b><small>ONE VOW</small></span>
+                <em id="gacha1Cost">140</em>
+              </button>
+              <button type="button" class="gacha-button tenfold" id="btnGacha10">
+                <span class="gacha-glyph" aria-hidden="true">✦</span>
+                <span class="gacha-copy"><b>TENFOLD</b><small>GUARANTEED NEW VOW</small></span>
+                <em id="gacha10Cost">1,200</em>
+              </button>
+            </div>
+          </div>
+
+          <div class="gacha-results" id="gachaResults" aria-live="polite"></div>
+
+          <div class="hero-roster-head">
+            <span>VOWBOUND HEROES</span>
+            <small>Tap an unlocked hero to lead the vigil</small>
+          </div>
+          <div class="hero-roster" id="heroRoster"></div>
+        </section>
+      </div>
+
+      <footer class="lobby-foot">
+        <div class="lobby-current">
+          <span>NEXT TRIAL</span>
+          <b id="lobbyTrialName">Mournhusk · the Bellbound</b>
+          <small id="lobbyTrialPlace">The Bell Tower</small>
+        </div>
+        <button type="button" class="enter-button" id="btnEnterTrial">
+          <span class="enter-glyph" aria-hidden="true">✦</span>
+          <span class="enter-copy"><b>ENTER THE VIGIL</b><small id="lobbyEnterHint">Begin Trial I</small></span>
+          <span class="enter-arrow" aria-hidden="true">→</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="codex" id="codex" role="dialog" aria-modal="true" aria-labelledby="codexHeroName" hidden>
     <div class="codex-backdrop" data-close-codex></div>
     <div class="codex-shell">
       <div class="codex-ornament tl" aria-hidden="true"></div>
@@ -270,8 +413,8 @@
       <header class="codex-head">
         <div>
           <span class="codex-kicker">THE ASHEN CHRONICLE · FOLIO I</span>
-          <h2 id="codexTitle">SERAPHINE <em>VALE</em></h2>
-          <p>Dawnblade Paladin · Bearer of the Last Hearth</p>
+          <h2 id="codexHeroName">SERAPHINE <em>VALE</em></h2>
+          <p id="codexClass">Dawnblade Paladin · Bearer of the Last Hearth</p>
         </div>
         <button type="button" class="close-button" data-close-codex aria-label="Close chronicle">
           <span></span><span></span>
@@ -293,8 +436,8 @@
 
         <section class="codex-dossier">
           <div class="codex-identity">
-            <div><span>CLASS</span><strong>Dawnblade Paladin</strong></div>
-            <div><span>ELEMENT</span><strong class="gold">Dawnfire</strong></div>
+            <div><span>CLASS</span><strong id="codexIdentityClass">Dawnblade Paladin</strong></div>
+            <div><span>ELEMENT</span><strong class="gold" id="codexIdentityElement">Dawnfire</strong></div>
             <div><span>WEAPON</span><strong id="codexWeapon">Kindled Longsword</strong></div>
             <div><span>STYLE</span><strong>Processional Bladework</strong></div>
           </div>

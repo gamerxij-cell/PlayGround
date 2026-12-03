@@ -10,7 +10,7 @@
   const easeIn = (t) => Math.pow(clamp(t), 3);
   const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const rand = (a, b) => a + Math.random() * (b - a);
-  const roman = ["I", "II", "III", "IV", "V"];
+  const roman = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
   const money = (n) => Math.max(0, Math.round(n)).toLocaleString("en-US");
   const TAU = Math.PI * 2;
 
@@ -65,7 +65,7 @@
       maxHp: 140,
       atk: 20,
       power: 20,
-      cost: 60,
+      cost: 180,
     },
     {
       numeral: "III",
@@ -81,7 +81,7 @@
       maxHp: 175,
       atk: 30,
       power: 30,
-      cost: 140,
+      cost: 460,
     },
     {
       numeral: "IV",
@@ -97,7 +97,7 @@
       maxHp: 215,
       atk: 44,
       power: 44,
-      cost: 240,
+      cost: 980,
     },
     {
       numeral: "V",
@@ -113,7 +113,7 @@
       maxHp: 265,
       atk: 62,
       power: 62,
-      cost: 360,
+      cost: 1800,
     },
   ];
 
@@ -126,10 +126,13 @@
       dmg: 9,
       interval: 4.2,
       attackName: "BELL TOLL",
-      reward: 150,
+      reward: 210,
       scale: 1.12,
+      hits: 1,
       caption: "The last light moves through the ruined nave.",
       intro: "MOURNHUSK · THE BELLBOUND",
+      victoryTitle: "THE BELL IS SILENT",
+      victoryCopy: "The Hollow Court withdraws into the dark. A thread of dawn remains.",
     },
     {
       name: "The Pale Choir",
@@ -139,10 +142,13 @@
       dmg: 13,
       interval: 3.8,
       attackName: "REQUIEM",
-      reward: 230,
+      reward: 320,
       scale: 1.02,
+      hits: 2,
       caption: "Three voices sing the kingdom's funeral march.",
       intro: "THE PALE CHOIR · THE UNMOURNED",
+      victoryTitle: "THE CHOIR IS STILL",
+      victoryCopy: "The pale hymn ends mid-note. Somewhere beneath the ruins, a hearth begins to catch.",
     },
     {
       name: "Aldric",
@@ -152,11 +158,88 @@
       dmg: 17,
       interval: 3.5,
       attackName: "HOLLOW EDICT",
-      reward: 360,
+      reward: 480,
       scale: 1.2,
+      hits: 1,
       caption: "The throne remembers a king. The kingdom remembers a wound.",
       intro: "ALDRIC · THE HOLLOW KING",
+      victoryTitle: "THE THRONE IS COLD",
+      victoryCopy: "The crown rolls across the flagstones and comes to rest. No hand rises to claim it.",
     },
+    {
+      name: "Nerezza",
+      epithet: "the Drowned Regent",
+      type: "tide",
+      hp: 920,
+      dmg: 21,
+      interval: 3.3,
+      attackName: "TIDEFALL",
+      reward: 700,
+      scale: 1.1,
+      hits: 2,
+      caption: "Black water climbs the chancel stairs, and something ancient climbs with it.",
+      intro: "NEREZZA · THE DROWNED REGENT",
+      victoryTitle: "THE WATER RECEDES",
+      victoryCopy: "The flood withdraws, leaving salt and cold silver on the altar. A drowned crown sinks out of sight.",
+    },
+    {
+      name: "The Briar Matron",
+      epithet: "Keeper of Thorns",
+      type: "thorn",
+      hp: 1230,
+      dmg: 26,
+      interval: 3.1,
+      attackName: "THORN CROWN",
+      reward: 980,
+      scale: 1.14,
+      hits: 2,
+      caption: "In the garden that grew over the graveyard, every rose has teeth.",
+      intro: "THE BRIAR MATRON · KEEPER OF THORNS",
+      victoryTitle: "THE GARDEN SLEEPS",
+      victoryCopy: "The vines loosen their grip. Beneath the brambles, a thousand small graves finally catch the light.",
+    },
+    {
+      name: "Vulcar",
+      epithet: "the Cinder Colossus",
+      type: "forge",
+      hp: 1580,
+      dmg: 31,
+      interval: 2.9,
+      attackName: "FORGE FALL",
+      reward: 1320,
+      scale: 1.3,
+      hits: 1,
+      caption: "The foundry still breathes. Its oldest servant has not forgotten how to swing.",
+      intro: "VULCAR · THE CINDER COLOSSUS",
+      victoryTitle: "THE FORGE GOES DARK",
+      victoryCopy: "The colossus kneels, cracks cooling into silver, and the furnace that fed the Hollow Court burns out.",
+    },
+    {
+      name: "The Sundered Seraph",
+      epithet: "Last of the Choir",
+      type: "eclipse",
+      hp: 2050,
+      dmg: 38,
+      interval: 2.6,
+      attackName: "BROKEN HALLELUJAH",
+      reward: 1750,
+      scale: 1.18,
+      hits: 3,
+      caption: "At the top of the spire, a broken halo turns like a millstone over the world.",
+      intro: "THE SUNDERED SERAPH · LAST OF THE CHOIR",
+      victoryTitle: "THE DAWN ENDURES",
+      victoryCopy: "The last broken wing folds. Dawn pours through the spire, and the kingdom remembers how to breathe.",
+    },
+  ];
+
+  const CHAPTERS = [
+    "The Bell Tower",
+    "The Pale Nave",
+    "The Hollow Throne",
+    "The Sunken Chancel",
+    "The Thorn Garden",
+    "The Cinder Foundry",
+    "The Sundered Spire",
   ];
 
   const PALETTES = [
@@ -277,9 +360,292 @@
     },
   ];
 
+  // ── Hero roster & covenant summons ──────────────────────────────────────
+  const HEROES = [
+    {
+      id: "seraphine",
+      first: "SERAPHINE",
+      last: "VALE",
+      name: "Seraphine Vale",
+      house: "THE ASHEN SAINT",
+      className: "Dawnblade Paladin",
+      element: null,
+      weapon: null,
+      style: null,
+      personality: null,
+      quote: null,
+      description: null,
+      rarity: 5,
+      hpMul: 1,
+      atkMul: 1,
+      palette: {},
+      forms: [
+        { name: "Ember Squire", epithet: "THE FIRST VOW" },
+        { name: "Cinder Knight", epithet: "THE SECOND VOW" },
+        { name: "Flame Templar", epithet: "THE THIRD VOW" },
+        { name: "Dawn Seraph", epithet: "THE FOURTH VOW" },
+        { name: "Eclipse Sovereign", epithet: "THE FINAL VOW" },
+      ],
+    },
+    {
+      id: "maerin",
+      first: "MAERIN",
+      last: "THAL",
+      name: "Maerin Thal",
+      house: "THE TIDEBOUND",
+      className: "Tide Oracle · Keeper of the Drowned Vow",
+      element: "Tidefire",
+      weapon: "Undertow Greatblade",
+      style: "Riptide Bladework",
+      personality: "Patient, merciless",
+      quote: "The sea remembers every crown it drowns.",
+      description:
+        "A drowned oracle who traded her name to the deep and came back wearing salt like jewelry. The tide answers her blade, and every bell in the kingdom tastes of brine.",
+      rarity: 4,
+      hpMul: 0.94,
+      atkMul: 1.12,
+      palette: {
+        cape: "#1e4d63",
+        capeDark: "#0f2a3b",
+        capeLight: "#3f8fa6",
+        hair: "#d8e8e6",
+        hairShade: "#8fb1b3",
+        hairLight: "#f2fffe",
+        gold: "#4f98a4",
+        goldLight: "#a9e6e5",
+        gem: "#6ce0e0",
+        glow: "#5fd0e0",
+        armor: "#7d8f96",
+        armorDark: "#465a62",
+        armorLight: "#b0c6c8",
+        aura: "rgba(74, 166, 184, 0.24)",
+      },
+      forms: [
+        { name: "Tide Acolyte", epithet: "THE FIRST CURRENT" },
+        { name: "Reef Knight", epithet: "THE SECOND CURRENT" },
+        { name: "Storm Templar", epithet: "THE THIRD CURRENT" },
+        { name: "Moonwake Seraph", epithet: "THE FOURTH CURRENT" },
+        { name: "Leviathan Sovereign", epithet: "THE FINAL CURRENT" },
+      ],
+    },
+    {
+      id: "kaelen",
+      first: "KAELEN",
+      last: "BRIAR",
+      name: "Kaelen Briar",
+      house: "THE THORN WARDEN",
+      className: "Briar Warden · Warden of the Last Garden",
+      element: "Verdant",
+      weapon: "Briarheart Greatsword",
+      style: "Wildwood Bladework",
+      personality: "Gruff, protective",
+      quote: "Every grave I plant becomes a garden.",
+      description:
+        "A gravedigger who refused to let the Hollow Court salt the earth. Thorns grow where his blade falls, and the dead sleep easier for it.",
+      rarity: 4,
+      hpMul: 1.14,
+      atkMul: 0.92,
+      palette: {
+        cape: "#365c33",
+        capeDark: "#1b3321",
+        capeLight: "#6a9b52",
+        hair: "#8a4e31",
+        hairShade: "#5b301f",
+        hairLight: "#c98555",
+        gold: "#9a9d4b",
+        goldLight: "#d8da86",
+        gem: "#93e06a",
+        glow: "#8fd86a",
+        armor: "#6b7058",
+        armorDark: "#414635",
+        armorLight: "#a3aa88",
+        aura: "rgba(120, 170, 92, 0.24)",
+      },
+      forms: [
+        { name: "Thorn Squire", epithet: "THE FIRST ROOT" },
+        { name: "Briar Knight", epithet: "THE SECOND ROOT" },
+        { name: "Verdant Templar", epithet: "THE THIRD ROOT" },
+        { name: "Wildwood Seraph", epithet: "THE FOURTH ROOT" },
+        { name: "Grove Sovereign", epithet: "THE FINAL ROOT" },
+      ],
+    },
+    {
+      id: "orin",
+      first: "ORIN",
+      last: "VEX",
+      name: "Orin Vex",
+      house: "THE VOID CANTOR",
+      className: "Void Cantor · Singer of the Silent Hour",
+      element: "Umbral",
+      weapon: "Nullsong Blade",
+      style: "Silent Bladework",
+      personality: "Wry, haunted",
+      quote: "I sing the space between stars.",
+      description:
+        "A court musician who kept playing after the choir died. The silence learned his name, and now it follows the edge of his blade.",
+      rarity: 4,
+      hpMul: 0.96,
+      atkMul: 1.15,
+      palette: {
+        cape: "#4a2a63",
+        capeDark: "#281438",
+        capeLight: "#8058a8",
+        hair: "#241c30",
+        hairShade: "#151020",
+        hairLight: "#5b4a72",
+        gold: "#9470b8",
+        goldLight: "#d4b0f0",
+        gem: "#c58cff",
+        glow: "#b07cff",
+        armor: "#5f5870",
+        armorDark: "#393345",
+        armorLight: "#938aa6",
+        aura: "rgba(148, 108, 200, 0.24)",
+      },
+      forms: [
+        { name: "Hollow Acolyte", epithet: "THE FIRST ECHO" },
+        { name: "Umbral Knight", epithet: "THE SECOND ECHO" },
+        { name: "Silent Templar", epithet: "THE THIRD ECHO" },
+        { name: "Void Seraph", epithet: "THE FOURTH ECHO" },
+        { name: "Null Sovereign", epithet: "THE FINAL ECHO" },
+      ],
+    },
+    {
+      id: "yvaine",
+      first: "YVAINE",
+      last: "SOL",
+      name: "Yvaine Sol",
+      house: "THE DAWNBRINGER",
+      className: "Sunblade Seraph · Herald of Morning",
+      element: "Radiance",
+      weapon: "Firstlight Greatsword",
+      style: "Radiant Bladework",
+      personality: "Incandescent, kind",
+      quote: "Morning is a promise I intend to keep.",
+      description:
+        "The youngest knight ever to carry a sun-forged blade. She does not fight the dark so much as arrive before it, bright enough to make the shadows flinch.",
+      rarity: 5,
+      hpMul: 1.06,
+      atkMul: 1.1,
+      palette: {
+        cape: "#b08a3e",
+        capeDark: "#6b4a1f",
+        capeLight: "#f0d792",
+        hair: "#fff3cf",
+        hairShade: "#d8bd82",
+        hairLight: "#fffbe8",
+        gold: "#e0b15f",
+        goldLight: "#ffe9a9",
+        gem: "#ffd36b",
+        glow: "#ffe08a",
+        armor: "#e2ddc6",
+        armorDark: "#a49c83",
+        armorLight: "#fffbea",
+        aura: "rgba(255, 216, 128, 0.32)",
+      },
+      forms: [
+        { name: "Sunlit Squire", epithet: "THE FIRST LIGHT" },
+        { name: "Radiant Knight", epithet: "THE SECOND LIGHT" },
+        { name: "Dawn Templar", epithet: "THE THIRD LIGHT" },
+        { name: "Firstlight Seraph", epithet: "THE FOURTH LIGHT" },
+        { name: "Zenith Sovereign", epithet: "THE FINAL LIGHT" },
+      ],
+    },
+    {
+      id: "rook",
+      first: "ROOK",
+      last: "HALLOW",
+      name: "Rook Hallow",
+      house: "THE GRAVE TRICKSTER",
+      className: "Graveblade Rogue · Borrower of Shadows",
+      element: "Gravefire",
+      weapon: "Hollowfang",
+      style: "Crowstep Bladework",
+      personality: "Flippant, loyal",
+      quote: "Death and I have an understanding.",
+      description:
+        "A rooftop thief who stole a blade from a grave and has been apologizing to it ever since. Quick, reckless, and impossible to keep buried.",
+      rarity: 3,
+      hpMul: 0.9,
+      atkMul: 1.2,
+      palette: {
+        cape: "#4a1d28",
+        capeDark: "#261018",
+        capeLight: "#8d3342",
+        hair: "#1d1920",
+        hairShade: "#110e13",
+        hairLight: "#4b424c",
+        gold: "#8a6d50",
+        goldLight: "#c9a87c",
+        gem: "#ff4d5e",
+        glow: "#ff6a5a",
+        armor: "#4c4650",
+        armorDark: "#2b272f",
+        armorLight: "#7c737f",
+        aura: "rgba(190, 64, 72, 0.24)",
+      },
+      forms: [
+        { name: "Grave Urchin", epithet: "THE FIRST SECRET" },
+        { name: "Crow Knight", epithet: "THE SECOND SECRET" },
+        { name: "Hollow Templar", epithet: "THE THIRD SECRET" },
+        { name: "Gallows Seraph", epithet: "THE FOURTH SECRET" },
+        { name: "Pale Sovereign", epithet: "THE FINAL SECRET" },
+      ],
+    },
+  ];
+
+  const GACHA = {
+    singleCost: 140,
+    tenCost: 1200,
+    rates: [
+      { rarity: 3, chance: 0.55, refund: 80 },
+      { rarity: 4, chance: 0.35, refund: 180 },
+      { rarity: 5, chance: 0.1, refund: 420 },
+    ],
+  };
+  const GACHA_POOL = HEROES.filter((hero) => hero.id !== "seraphine");
+
+  function getActiveHero() {
+    return HEROES.find((hero) => hero.id === state.heroId) || HEROES[0];
+  }
+
+  function heroPalette(hero, stage) {
+    const base = PALETTES[stage] || PALETTES[0];
+    return hero && hero.palette ? { ...base, ...hero.palette } : base;
+  }
+
+  function getHeroForm(hero, stage) {
+    const fallback = STAGES[stage] || STAGES[0];
+    return (hero && hero.forms && hero.forms[stage]) || { name: fallback.name, epithet: fallback.epithet };
+  }
+
+  function getHeroStage(hero, stage) {
+    const base = STAGES[stage] || STAGES[0];
+    const form = getHeroForm(hero, stage);
+    return {
+      ...base,
+      numeral: roman[stage] || String(stage + 1),
+      name: form.name,
+      epithet: form.epithet,
+      weapon: hero.weapon || base.weapon,
+      element: hero.element || base.element,
+      style: hero.style || base.style,
+      personality: hero.personality || base.personality,
+      quote: hero.quote || base.quote,
+      description: hero.description || base.description,
+      maxHp: Math.round(base.maxHp * (hero.hpMul || 1)),
+      atk: Math.round(base.atk * (hero.atkMul || 1)),
+      power: Math.round(base.power * (hero.atkMul || 1)),
+      cost: base.cost,
+    };
+  }
+
   // ── State ───────────────────────────────────────────────────────────────
   const state = {
     stage: 0,
+    heroId: HEROES[0].id,
+    ownedHeroes: ["seraphine"],
+    gachaPulls: 0,
     essence: 0,
     hp: STAGES[0].maxHp,
     maxHp: STAGES[0].maxHp,
@@ -288,7 +654,7 @@
     bossHp: BOSSES[0].hp,
     bossMaxHp: BOSSES[0].hp,
     bossCycle: 0,
-    phase: "battle",
+    phase: "title",
     cooldowns: { basic: 0, special: 0 },
     actionLock: 0,
     enemyTimer: BOSSES[0].interval,
@@ -999,7 +1365,8 @@
 
   function drawHero(c, x, y, scale, stage, time, anim, opts = {}) {
     const pose = getHeroPose(stage, time, anim);
-    const pal = PALETTES[stage];
+    const hero = opts.hero || getActiveHero();
+    const pal = opts.palette || heroPalette(hero, stage);
 
     // grounded shadow
     c.save();
@@ -1632,6 +1999,34 @@
       c.globalAlpha = alpha;
       drawPaleChoir(c, time, attack, hitPulse);
       c.restore();
+    } else if (type === "tide") {
+      c.save();
+      c.translate(Math.round(x - lunge * scale), Math.round(y - bob * 0.6));
+      c.scale(scale, scale);
+      c.globalAlpha = alpha;
+      drawDrownedRegent(c, time, attack, hitPulse);
+      c.restore();
+    } else if (type === "thorn") {
+      c.save();
+      c.translate(Math.round(x - lunge * scale * 0.7), Math.round(y - bob * 0.5));
+      c.scale(scale, scale);
+      c.globalAlpha = alpha;
+      drawBriarMatron(c, time, attack, hitPulse);
+      c.restore();
+    } else if (type === "forge") {
+      c.save();
+      c.translate(Math.round(x - lunge * scale), Math.round(y - bob * 0.25));
+      c.scale(scale, scale);
+      c.globalAlpha = alpha;
+      drawCinderColossus(c, time, attack, hitPulse);
+      c.restore();
+    } else if (type === "eclipse") {
+      c.save();
+      c.translate(Math.round(x - lunge * scale * 0.6), Math.round(y - bob));
+      c.scale(scale, scale);
+      c.globalAlpha = alpha;
+      drawSunderedSeraph(c, time, attack, hitPulse);
+      c.restore();
     } else {
       c.save();
       c.translate(Math.round(x - lunge * scale), Math.round(y - bob * 0.4));
@@ -1997,6 +2392,593 @@
     g.addColorStop(1, "transparent");
     c.fillStyle = g;
     c.fillRect(-50, -110, 100, 115);
+    c.restore();
+  }
+
+  function drawDrownedRegent(c, time, attack, hitPulse) {
+    const sway = Math.sin(time * 1.15) * 1.2;
+    const breathe = Math.sin(time * 1.35) * 0.9;
+    c.translate(sway, breathe);
+
+    // cold water halo
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    const halo = c.createRadialGradient(0, -58, 2, 0, -58, 54);
+    halo.addColorStop(0, "rgba(62, 148, 170, 0.19)");
+    halo.addColorStop(0.55, "rgba(28, 74, 111, 0.1)");
+    halo.addColorStop(1, "transparent");
+    c.fillStyle = halo;
+    c.fillRect(-58, -112, 116, 120);
+    c.restore();
+
+    // drowned train of robes
+    for (let y = -80; y <= 6; y++) {
+      const q = (y + 80) / 86;
+      const width = Math.round(11 + q * 27 + Math.sin(time * 1.5 + q * 5) * q * 2.4);
+      const left = -Math.round(width / 2) - 2;
+      P(c, "#071017", left - 1, y, width + 2, 1);
+      P(c, q > 0.58 ? "#12374a" : "#0d2634", left, y, width, 1);
+      if (y % 11 < 2 && q > 0.24) P(c, "#2c6373", left + 3, y, Math.max(2, width - 6), 1);
+      if (q > 0.4) P(c, "rgba(118, 206, 210, 0.2)", left + 1, y, 1, 1);
+    }
+    // trailing kelp
+    for (let i = 0; i < 8; i++) {
+      const sx = -20 + i * 6;
+      const h = 8 + (i % 4) * 4 + Math.sin(time * 1.7 + i) * 2;
+      P(c, "#071016", sx, 3, 4, h);
+      P(c, "#1b4a55", sx + 1, 3, 2, h - 1);
+    }
+
+    // barnacled cuirass
+    P(c, "#061017", -17, -72, 34, 42);
+    P(c, "#12333f", -16, -71, 32, 38);
+    P(c, "#205565", -14, -69, 27, 15);
+    P(c, "#73b6b1", -13, -68, 24, 2);
+    P(c, "#0a1b24", -13, -51, 26, 13);
+    for (let i = 0; i < 4; i++) {
+      P(c, "#081018", -10, -47 + i * 4, 20, 2);
+      P(c, "#37737c", -9, -47 + i * 4, 17, 1);
+    }
+    P(c, "#0a1219", -4, -64, 9, 9);
+    P(c, "#69c9c8", -3, -63, 7, 7);
+    P(c, "#0c2630", -2, -62, 5, 5);
+    P(c, "#bafff4", -1, -62, 2, 2);
+
+    // arms
+    const raise = attack > 0 ? Math.sin(attack * Math.PI) * 15 : 0;
+    linePixels(c, -16, -67, -28, -44 - raise * 0.25, 6, "#061018");
+    linePixels(c, -16, -67, -28, -44 - raise * 0.25, 4, "#174653");
+    P(c, "#5c918f", -31, -45 - raise * 0.25, 6, 5);
+    P(c, "#b8e2d8", -30, -44 - raise * 0.25, 3, 1);
+
+    linePixels(c, 16, -67, 25, -40 - raise, 6, "#061018");
+    linePixels(c, 16, -67, 25, -40 - raise, 4, "#1d5362");
+    P(c, "#6fa8a3", 24, -42 - raise, 6, 5);
+
+    // crowned skull
+    P(c, "#061017", -13, -89, 27, 22);
+    P(c, "#193b45", -12, -88, 25, 20);
+    P(c, "#b9d8cf", -10, -87, 21, 15);
+    P(c, "#81a9a5", -10, -75, 21, 3);
+    P(c, "#e2f4e8", -8, -86, 15, 2);
+    P(c, "#071016", -7, -82, 6, 5);
+    P(c, "#071016", 3, -82, 6, 5);
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    c.globalAlpha = 0.7 + Math.sin(time * 4.4) * 0.2 + (attack > 0 ? 0.2 : 0);
+    P(c, "#70e6e2", -6, -81, 4, 3);
+    P(c, "#70e6e2", 4, -81, 4, 3);
+    P(c, "#dcfff8", -5, -80, 1, 1);
+    P(c, "#dcfff8", 5, -80, 1, 1);
+    c.restore();
+    P(c, "#3f6668", -2, -76, 5, 2);
+    P(c, "#031015", -5, -72, 11, 2);
+    P(c, "#8bb4ae", -7, -71, 15, 4);
+    // kelp beard
+    for (let i = 0; i < 5; i++) {
+      const bx = -7 + i * 3;
+      P(c, "#1c4952", bx, -68, 2, 5 + (i % 3));
+      P(c, "#347173", bx, -64, 1, 3);
+    }
+
+    // coral crown
+    P(c, "#061016", -12, -95, 25, 6);
+    P(c, "#2a6876", -11, -94, 23, 4);
+    const crownGrow = 1 + Math.sin(time * 1.6) * 0.2;
+    for (let i = 0; i < 5; i++) {
+      const bx = -10 + i * 5;
+      P(c, "#1d5663", bx, -101 - (i % 2) * 3 * crownGrow, 3, 8 + (i % 2) * 3);
+      P(c, "#6cb9b6", bx, -100 - (i % 2) * 3 * crownGrow, 1, 5);
+    }
+    P(c, "#b7f3e8", -1, -96, 2, 2);
+
+    // trident
+    const swing = attack > 0 ? Math.sin(attack * Math.PI) : 0;
+    const angle = 1.3 - swing * 2.5;
+    const hx = 27 + swing * 3;
+    const hy = -38 - raise;
+    const len = 62;
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    linePixels(c, hx, hy, hx + dx * len, hy + dy * len, 5, "#051018");
+    linePixels(c, hx, hy, hx + dx * len, hy + dy * len, 2, "#7bb7b1");
+    const px = -dy;
+    const py = dx;
+    const tx = hx + dx * len;
+    const ty = hy + dy * len;
+    linePixels(c, tx - px * 8, ty - py * 8, tx + px * 8, ty + py * 8, 3, "#051018");
+    linePixels(c, tx - px * 7, ty - py * 7, tx + px * 7, ty + py * 7, 1, "#b9fff2");
+    linePixels(c, tx, ty, tx + px * 8, ty + py * 6, 3, "#051018");
+    linePixels(c, tx, ty, tx - px * 7, ty + py * 6, 3, "#051018");
+    P(c, "#8ef0e4", tx - 1, ty - 1, 3, 3);
+    if (swing > 0.05) {
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      c.globalAlpha = swing * 0.5;
+      c.strokeStyle = "#79e0e2";
+      c.lineWidth = 1.3;
+      c.beginPath();
+      c.arc(4, -48, 36 + swing * 18, -2.5, 0.9);
+      c.stroke();
+      c.restore();
+    }
+
+    // rising bubbles
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 7; i++) {
+      const t = time * 0.45 + i * 1.7;
+      const bx = Math.sin(t * 1.6 + i) * 24;
+      const by = -8 - ((t * 14) % 86);
+      c.globalAlpha = 0.2 + 0.25 * Math.sin(t);
+      P(c, "#9fe9e3", bx, by, 1, 1);
+    }
+    c.restore();
+  }
+
+  function drawBriarMatron(c, time, attack, hitPulse) {
+    const breathe = Math.sin(time * 1.2) * 1.1;
+    c.translate(Math.sin(time * 1.05) * 1.4, breathe);
+
+    // verdant aura
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    const g = c.createRadialGradient(0, -58, 2, 0, -58, 56);
+    g.addColorStop(0, "rgba(102, 166, 76, 0.16)");
+    g.addColorStop(1, "transparent");
+    c.fillStyle = g;
+    c.fillRect(-58, -118, 116, 126);
+    c.restore();
+
+    // root-and-vine skirts
+    for (let y = -78; y <= 8; y++) {
+      const q = (y + 78) / 86;
+      const width = Math.round(12 + q * 25 + Math.sin(time * 1.4 + q * 5) * q * 2);
+      const left = -Math.round(width / 2) - 2;
+      P(c, "#081109", left - 1, y, width + 2, 1);
+      P(c, q > 0.6 ? "#24401f" : "#182d18", left, y, width, 1);
+      if (y % 10 < 2) P(c, "#45663a", left + 2, y, Math.max(2, width - 5), 1);
+    }
+    for (let i = 0; i < 9; i++) {
+      const sx = -22 + i * 5;
+      const h = 7 + (i % 4) * 4 + Math.sin(time * 1.6 + i) * 2;
+      P(c, "#071009", sx, 4, 4, h);
+      P(c, "#2e4b28", sx + 1, 4, 2, h - 1);
+    }
+
+    // living trunk torso
+    P(c, "#081109", -18, -75, 36, 46);
+    P(c, "#263d22", -17, -74, 34, 42);
+    P(c, "#3c5c31", -15, -72, 30, 17);
+    P(c, "#6c8b4b", -13, -71, 25, 2);
+    P(c, "#142414", -14, -53, 28, 18);
+    for (let i = 0; i < 5; i++) {
+      P(c, "#081109", -11, -49 + i * 4, 22, 2);
+      P(c, "#557441", -10, -49 + i * 4, 19, 1);
+    }
+    // heart-seed sigil
+    P(c, "#0b1209", -4, -66, 9, 9);
+    P(c, "#8fc862", -3, -65, 7, 7);
+    P(c, "#3b5528", -1, -63, 3, 4);
+    P(c, "#e8ffb0", 0, -64, 1, 1);
+
+    // thorned arms & claws
+    const raise = attack > 0 ? Math.sin(attack * Math.PI) * 15 : 0;
+    linePixels(c, -17, -69, -31, -45 - raise * 0.3, 6, "#071009");
+    linePixels(c, -17, -69, -31, -45 - raise * 0.3, 4, "#3a5a30");
+    P(c, "#6f8b4e", -34, -46 - raise * 0.3, 7, 5);
+    for (let i = 0; i < 3; i++) {
+      P(c, "#a7c47c", -35 + i * 2, -49 - raise * 0.3, 1, 4);
+    }
+
+    linePixels(c, 17, -69, 27, -39 - raise, 6, "#071009");
+    linePixels(c, 17, -69, 27, -39 - raise, 4, "#436336");
+    P(c, "#7d9b58", 26, -41 - raise, 6, 5);
+    for (let i = 0; i < 3; i++) {
+      P(c, "#c2dd91", 27 + i * 2, -44 - raise, 1, 4);
+    }
+
+    // antlered mask
+    P(c, "#071009", -13, -91, 27, 23);
+    P(c, "#2b4424", -12, -90, 25, 20);
+    P(c, "#b9c79a", -10, -88, 21, 15);
+    P(c, "#8a9b6b", -10, -76, 21, 3);
+    P(c, "#dbe6bd", -8, -87, 15, 2);
+    P(c, "#0a1208", -7, -83, 6, 5);
+    P(c, "#0a1208", 3, -83, 6, 5);
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    c.globalAlpha = 0.66 + Math.sin(time * 4.1) * 0.2 + (attack > 0 ? 0.2 : 0);
+    P(c, "#9fef64", -6, -82, 4, 3);
+    P(c, "#9fef64", 4, -82, 4, 3);
+    P(c, "#e3ffb8", -5, -81, 1, 1);
+    P(c, "#e3ffb8", 5, -81, 1, 1);
+    c.restore();
+    P(c, "#5a6b47", -2, -77, 5, 2);
+    P(c, "#1a2415", -6, -73, 13, 2);
+    P(c, "#9aae7a", -7, -72, 15, 4);
+
+    // antlers
+    for (let side = -1; side <= 1; side += 2) {
+      const bx = side * 9;
+      linePixels(c, bx, -90, bx + side * 8, -105, 2, "#0a1409");
+      linePixels(c, bx + side * 4, -96, bx + side * 12, -98, 2, "#0a1409");
+      linePixels(c, bx + side * 7, -102, bx + side * 5, -110, 1, "#0a1409");
+      linePixels(c, bx + side * 6, -100, bx + side * 14, -106, 1, "#0a1409");
+    }
+    // crown of roses
+    for (let i = 0; i < 5; i++) {
+      const bx = -9 + i * 4;
+      P(c, "#4a2230", bx, -95, 3, 3);
+      P(c, "#9c4052", bx + 1, -95, 1, 1);
+      P(c, "#3c5c2b", bx - 1, -93, 5, 1);
+    }
+
+    // thorn scythe
+    const swing = attack > 0 ? Math.sin(attack * Math.PI) : 0;
+    const angle = 1.15 - swing * 2.6;
+    const hx = 29 + swing * 4;
+    const hy = -37 - raise;
+    const len = 50;
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    linePixels(c, hx, hy, hx + dx * len, hy + dy * len, 4, "#071009");
+    linePixels(c, hx, hy, hx + dx * len, hy + dy * len, 2, "#735f3d");
+    const tx = hx + dx * len;
+    const ty = hy + dy * len;
+    const px = -dy;
+    const py = dx;
+    c.save();
+    c.strokeStyle = "#a9d17a";
+    c.lineWidth = 3;
+    c.beginPath();
+    c.arc(tx, ty, 16, angle - 2.2, angle + 0.5);
+    c.stroke();
+    c.strokeStyle = "#0a1409";
+    c.lineWidth = 1;
+    c.beginPath();
+    c.arc(tx, ty, 19, angle - 2.1, angle + 0.45);
+    c.stroke();
+    c.restore();
+    for (let i = 0; i < 4; i++) {
+      P(c, "#d8f0a4", tx + px * (i + 2), ty + py * (i + 2), 1, 1);
+    }
+    if (swing > 0.05) {
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      c.globalAlpha = swing * 0.42;
+      c.strokeStyle = "#9bd06a";
+      c.lineWidth = 1.2;
+      c.beginPath();
+      c.arc(4, -50, 36 + swing * 17, -2.4, 0.8);
+      c.stroke();
+      c.restore();
+    }
+
+    // drifting leaves
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 8; i++) {
+      const t = time * 0.5 + i * 1.4;
+      const lx = Math.sin(t * 1.3 + i) * 30;
+      const ly = -12 - ((t * 11) % 82);
+      c.globalAlpha = 0.18 + 0.2 * Math.sin(t + 1);
+      P(c, "#9bc46a", lx, ly, 2, 1);
+    }
+    c.restore();
+  }
+
+  function drawCinderColossus(c, time, attack, hitPulse) {
+    const breathe = Math.sin(time * 1.1) * 1.4;
+    c.translate(0, breathe);
+
+    // furnace glow
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    const g = c.createRadialGradient(0, -50, 2, 0, -50, 62);
+    g.addColorStop(0, "rgba(224, 105, 38, 0.18)");
+    g.addColorStop(0.5, "rgba(139, 45, 26, 0.12)");
+    g.addColorStop(1, "transparent");
+    c.fillStyle = g;
+    c.fillRect(-64, -112, 128, 122);
+    c.restore();
+
+    // immense silhouette
+    for (let y = -88; y <= 4; y++) {
+      const q = (y + 88) / 92;
+      const width = Math.round(20 + q * 28 + Math.sin(time * 1.2 + q * 4) * q * 2);
+      const left = -Math.round(width / 2) - 2;
+      P(c, "#0b0809", left - 1, y, width + 2, 1);
+      P(c, q > 0.58 ? "#30201c" : "#221612", left, y, width, 1);
+      if (y % 12 < 2 && q > 0.25) P(c, "#4f2b21", left + 3, y, Math.max(2, width - 6), 1);
+    }
+
+    // heavy legs
+    P(c, "#0b0809", -21, -27, 16, 31);
+    P(c, "#30201c", -20, -26, 14, 27);
+    P(c, "#4a2d22", -20, -19, 14, 3);
+    P(c, "#0b0809", 5, -27, 17, 31);
+    P(c, "#38241e", 6, -26, 15, 27);
+    P(c, "#5b3425", 6, -19, 15, 3);
+
+    // colossal chest & furnace core
+    P(c, "#0b0809", -27, -78, 54, 50);
+    P(c, "#2e1e1a", -26, -77, 52, 46);
+    P(c, "#452a22", -23, -75, 46, 20);
+    P(c, "#7c4329", -20, -73, 39, 2);
+    P(c, "#140d0d", -22, -54, 44, 20);
+    P(c, "#0b0809", -13, -68, 26, 25);
+    P(c, "#3c1b15", -11, -66, 22, 21);
+    P(c, "#ff7a32", -8, -61, 16, 13);
+    P(c, "#ffce7a", -5, -58, 10, 7);
+    P(c, "#fff0bc", -2, -56, 4, 4);
+    // lava veins
+    linePixels(c, -22, -68, -13, -55, 1, "#ff8a42");
+    linePixels(c, 20, -69, 13, -55, 1, "#ff8a42");
+    linePixels(c, -16, -52, -6, -46, 1, "#d95b2c");
+    linePixels(c, 9, -50, 3, -45, 1, "#d95b2c");
+
+    // arms & fists
+    const raise = attack > 0 ? Math.sin(attack * Math.PI) * 18 : 0;
+    linePixels(c, -26, -72, -39, -43 - raise * 0.22, 10, "#0b0809");
+    linePixels(c, -26, -72, -39, -43 - raise * 0.22, 7, "#3a251e");
+    P(c, "#593426", -45, -46 - raise * 0.22, 13, 11);
+    P(c, "#7f4b30", -43, -44 - raise * 0.22, 8, 4);
+
+    linePixels(c, 26, -72, 38, -40 - raise, 10, "#0b0809");
+    linePixels(c, 26, -72, 38, -40 - raise, 7, "#432a21");
+    P(c, "#5e3828", 34, -44 - raise, 13, 11);
+    P(c, "#83502f", 36, -42 - raise, 8, 4);
+
+    // horned furnace helm
+    P(c, "#0b0809", -17, -96, 35, 24);
+    P(c, "#35231d", -16, -95, 33, 21);
+    P(c, "#5a3627", -14, -93, 29, 7);
+    P(c, "#8b5230", -12, -92, 25, 2);
+    P(c, "#100b0c", -11, -86, 22, 8);
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    c.globalAlpha = 0.72 + Math.sin(time * 4.6) * 0.2 + (attack > 0 ? 0.2 : 0);
+    P(c, "#ff8b3e", -9, -84, 7, 4);
+    P(c, "#ff8b3e", 3, -84, 7, 4);
+    P(c, "#fff0c2", -7, -83, 2, 1);
+    P(c, "#fff0c2", 5, -83, 2, 1);
+    c.restore();
+    P(c, "#130d0e", -8, -79, 16, 3);
+    P(c, "#6a4029", -6, -78, 13, 2);
+    // horns
+    linePixels(c, -15, -94, -27, -104, 4, "#0b0809");
+    linePixels(c, -24, -101, -32, -98, 2, "#0b0809");
+    linePixels(c, 15, -94, 27, -104, 4, "#0b0809");
+    linePixels(c, 24, -101, 32, -98, 2, "#0b0809");
+
+    // great hammer
+    const swing = attack > 0 ? Math.sin(attack * Math.PI) : 0;
+    const angle = 1.15 - swing * 2.5;
+    const hx = 42 + swing * 4;
+    const hy = -38 - raise;
+    const len = 44;
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    linePixels(c, hx, hy, hx + dx * len, hy + dy * len, 6, "#0b0809");
+    linePixels(c, hx, hy, hx + dx * len, hy + dy * len, 3, "#765436");
+    const tx = hx + dx * len;
+    const ty = hy + dy * len;
+    const px = -dy;
+    const py = dx;
+    linePixels(c, tx - px * 13, ty - py * 12, tx + px * 13, ty + py * 12, 5, "#0b0809");
+    P(c, "#3e342f", tx - 12, ty - 10, 24, 20);
+    P(c, "#746255", tx - 10, ty - 8, 20, 6);
+    P(c, "#ff8b42", tx - 7, ty - 5, 5, 4);
+    P(c, "#ffce7f", tx - 6, ty - 4, 2, 2);
+    if (swing > 0.05) {
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      c.globalAlpha = swing * 0.5;
+      c.strokeStyle = "#e36d39";
+      c.lineWidth = 1.5;
+      c.beginPath();
+      c.arc(4, -48, 40 + swing * 17, -2.3, 0.8);
+      c.stroke();
+      c.restore();
+    }
+
+    // embers
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 9; i++) {
+      const t = time * 0.6 + i * 1.3;
+      const ex = Math.sin(t * 1.4 + i) * 32;
+      const ey = -10 - ((t * 15) % 86);
+      c.globalAlpha = 0.22 + 0.25 * Math.sin(t * 1.3);
+      P(c, i % 2 ? "#ff9a4a" : "#ffd27a", ex, ey, 2, 2);
+    }
+    c.restore();
+  }
+
+  function drawSunderedSeraph(c, time, attack, hitPulse) {
+    const float = Math.sin(time * 1.2) * 1.6;
+    c.translate(0, float);
+
+    // broken eclipse halo behind the wings
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    const halo = c.createRadialGradient(0, -72, 4, 0, -72, 64);
+    halo.addColorStop(0, "rgba(232, 122, 60, 0.16)");
+    halo.addColorStop(0.5, "rgba(126, 41, 52, 0.12)");
+    halo.addColorStop(1, "transparent");
+    c.fillStyle = halo;
+    c.fillRect(-66, -132, 132, 132);
+    c.restore();
+
+    // six shattered wings
+    const wingSets = [
+      { len: 31, angle: -0.55, alpha: 0.34 },
+      { len: 24, angle: -0.9, alpha: 0.26 },
+      { len: 18, angle: -1.25, alpha: 0.2 },
+    ];
+    wingSets.forEach((set, tier) => {
+      for (let side = -1; side <= 1; side += 2) {
+        c.save();
+        c.translate(0, -65 - tier * 4);
+        c.rotate(side > 0 ? set.angle : Math.PI - set.angle);
+        c.globalAlpha = set.alpha + Math.sin(time * 1.4 + tier) * 0.04;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.quadraticCurveTo(set.len * 0.4, -8, set.len * (1.15 - tier * 0.13), -4);
+        c.lineTo(set.len * 0.78, 4);
+        c.lineTo(set.len * 0.4, 2);
+        c.quadraticCurveTo(set.len * 0.16, 7, 0, 5);
+        c.closePath();
+        c.fillStyle = tier === 0 ? "rgba(118, 48, 45, 0.42)" : "rgba(54, 30, 48, 0.36)";
+        c.fill();
+        c.strokeStyle = "rgba(239, 166, 93, 0.46)";
+        c.lineWidth = 0.8;
+        c.stroke();
+        c.restore();
+      }
+    });
+
+    // ragged mantle
+    for (let y = -74; y <= 4; y++) {
+      const q = (y + 74) / 78;
+      const width = Math.round(10 + q * 22 + Math.sin(time * 1.4 + q * 5) * q * 2);
+      const left = -Math.round(width / 2) - 2;
+      P(c, "#0a070d", left - 1, y, width + 2, 1);
+      P(c, q > 0.55 ? "#301725" : "#21111c", left, y, width, 1);
+      if (y % 10 < 2) P(c, "#5b2b38", left + 3, y, Math.max(2, width - 6), 1);
+    }
+    for (let i = 0; i < 7; i++) {
+      const sx = -18 + i * 6;
+      const h = 7 + (i % 4) * 4 + Math.sin(time * 1.5 + i) * 2;
+      P(c, "#09060b", sx, 3, 4, h);
+      P(c, "#2d1521", sx + 1, 3, 2, h - 1);
+    }
+
+    // plated torso and ribcage
+    P(c, "#0a070d", -16, -70, 32, 40);
+    P(c, "#2b1a24", -15, -69, 30, 36);
+    P(c, "#4b2c33", -13, -67, 25, 14);
+    P(c, "#8d5b45", -11, -66, 21, 2);
+    P(c, "#130d13", -12, -52, 24, 15);
+    for (let i = 0; i < 4; i++) {
+      P(c, "#0a070d", -9, -49 + i * 4, 18, 2);
+      P(c, "#6d4a46", -8, -49 + i * 4, 15, 1);
+    }
+    P(c, "#0a070d", -4, -64, 9, 9);
+    P(c, "#d6a55f", -3, -63, 7, 7);
+    P(c, "#6c2632", -2, -62, 5, 5);
+    P(c, "#ff9550", -1, -62, 2, 2);
+
+    // arms
+    const raise = attack > 0 ? Math.sin(attack * Math.PI) * 16 : 0;
+    linePixels(c, -15, -66, -29, -43 - raise * 0.25, 6, "#09060b");
+    linePixels(c, -15, -66, -29, -43 - raise * 0.25, 4, "#37222e");
+    P(c, "#77605a", -32, -44 - raise * 0.25, 6, 5);
+    linePixels(c, 15, -66, 24, -39 - raise, 6, "#09060b");
+    linePixels(c, 15, -66, 24, -39 - raise, 4, "#3e2632");
+    P(c, "#8a6d60", 23, -41 - raise, 6, 5);
+
+    // cracked porcelain face
+    P(c, "#09060b", -12, -91, 25, 23);
+    P(c, "#37232a", -11, -90, 23, 20);
+    P(c, "#c9b6a4", -9, -88, 19, 15);
+    P(c, "#9b867b", -9, -76, 19, 3);
+    P(c, "#e3d2be", -7, -87, 13, 2);
+    P(c, "#0b080d", -6, -83, 5, 4);
+    P(c, "#0b080d", 3, -83, 5, 4);
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    c.globalAlpha = 0.7 + Math.sin(time * 4.3) * 0.22 + (attack > 0 ? 0.2 : 0);
+    P(c, "#ff7d4a", -5, -82, 3, 3);
+    P(c, "#ff7d4a", 4, -82, 3, 3);
+    P(c, "#ffe3b0", -4, -81, 1, 1);
+    P(c, "#ffe3b0", 5, -81, 1, 1);
+    c.restore();
+    P(c, "#5a4643", -2, -77, 5, 2);
+    P(c, "#1a1017", -5, -73, 11, 2);
+    P(c, "#b59c88", -6, -72, 13, 4);
+    // fracture lines
+    linePixels(c, 8, -88, 5, -80, 1, "#5e4a48");
+    linePixels(c, -9, -79, -5, -74, 1, "#5e4a48");
+
+    // shattered crown / halo shards
+    P(c, "#09060b", -12, -96, 25, 6);
+    P(c, "#b48948", -11, -95, 23, 4);
+    P(c, "#ffca7a", -10, -95, 21, 1);
+    P(c, "#b48948", -4, -100, 4, 7);
+    P(c, "#ff7d4a", -2, -96, 3, 2);
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 5; i++) {
+      const a = time * 0.8 + (i / 5) * TAU;
+      const hx = Math.cos(a) * 18;
+      const hy = -100 + Math.sin(a) * 6;
+      c.globalAlpha = 0.35 + 0.2 * Math.sin(a * 2);
+      P(c, "#ffcf8a", hx, hy, 2, 2);
+    }
+    c.restore();
+
+    // broken spear
+    const swing = attack > 0 ? Math.sin(attack * Math.PI) : 0;
+    const angle = 1.3 - swing * 2.4;
+    const hx = 27 + swing * 3;
+    const hy = -38 - raise;
+    const len = 66;
+    const dx = Math.cos(angle);
+    const dy = Math.sin(angle);
+    linePixels(c, hx, hy, hx + dx * len, hy + dy * len, 4, "#09060b");
+    linePixels(c, hx, hy, hx + dx * len, hy + dy * len, 2, "#b08a62");
+    const tx = hx + dx * len;
+    const ty = hy + dy * len;
+    const px = -dy;
+    const py = dx;
+    linePixels(c, tx, ty, tx + dx * 12, ty + dy * 12, 4, "#09060b");
+    linePixels(c, tx, ty, tx + dx * 10, ty + dy * 10, 2, "#e9c68c");
+    linePixels(c, tx - px * 5, ty - py * 5, tx + px * 5, ty + py * 5, 3, "#09060b");
+    P(c, "#ffd79a", tx - 1, ty - 1, 3, 3);
+    if (swing > 0.05) {
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      c.globalAlpha = swing * 0.5;
+      c.strokeStyle = "#ff9c5a";
+      c.lineWidth = 1.4;
+      c.beginPath();
+      c.arc(4, -50, 37 + swing * 18, -2.4, 0.85);
+      c.stroke();
+      c.restore();
+    }
+
+    // drifting ash feathers
+    c.save();
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 8; i++) {
+      const t = time * 0.55 + i * 1.5;
+      const fx = Math.sin(t * 1.2 + i) * 34;
+      const fy = -8 - ((t * 13) % 92);
+      c.globalAlpha = 0.18 + 0.22 * Math.sin(t + 2);
+      P(c, i % 2 ? "#ffb56e" : "#c45a4c", fx, fy, 2, 1);
+    }
     c.restore();
   }
 
@@ -2401,7 +3383,10 @@
     stageLabel: $("#nameplateStage"),
     stageTitle: $("#nameplateTitle"),
     stageElement: $("#nameplateElement"),
+    nameplateName: $("#nameplateName"),
+    heroName: $("#heroName"),
     heroEpithet: $("#heroEpithet"),
+    heroClass: $("#heroClass"),
     heroQuote: $("#heroQuote"),
     traitWeapon: $("#traitWeapon"),
     traitElement: $("#traitElement"),
@@ -2409,6 +3394,7 @@
     traitPersonality: $("#traitPersonality"),
     heroClass: $("#heroClass"),
     vitalStage: $("#vitalStage"),
+    vitalsName: $("#vitalsName"),
     hpText: $("#hpText"),
     hpBar: $("#hpBar"),
     resolveBar: $("#resolveBar"),
@@ -2451,7 +3437,37 @@
     victoryEssence: $("#victoryEssence"),
     btnNextTrial: $("#btnNextTrial"),
     btnRise: $("#btnRise"),
+    titleScreen: $("#titleScreen"),
+    lobby: $("#lobby"),
+    btnPlay: $("#btnPlay"),
+    playHint: $("#playHint"),
+    btnLobbyBack: $("#btnLobbyBack"),
+    btnEnterTrial: $("#btnEnterTrial"),
+    lobbyTrials: $("#lobbyTrials"),
+    lobbyForm: $("#lobbyForm"),
+    lobbyQuote: $("#lobbyQuote"),
+    lobbyHp: $("#lobbyHp"),
+    lobbyPower: $("#lobbyPower"),
+    lobbyEssence: $("#lobbyEssence"),
+    lobbyTrialCount: $("#lobbyTrialCount"),
+    lobbyTrialName: $("#lobbyTrialName"),
+    lobbyTrialPlace: $("#lobbyTrialPlace"),
+    lobbyEnterHint: $("#lobbyEnterHint"),
+    lobbyCanvas: $("#lobbyCanvas"),
+    lobbyHeroName: $("#lobbyHeroName"),
+    lobbyClass: $("#lobbyClass"),
+    gachaCount: $("#gachaCount"),
+    gachaFeatured: $("#gachaFeatured"),
+    gachaHint: $("#gachaHint"),
+    btnGacha1: $("#btnGacha1"),
+    btnGacha10: $("#btnGacha10"),
+    gacha1Cost: $("#gacha1Cost"),
+    gacha10Cost: $("#gacha10Cost"),
+    gachaResults: $("#gachaResults"),
+    heroRoster: $("#heroRoster"),
   };
+  const lobbyCtx = ui.lobbyCanvas.getContext("2d");
+  lobbyCtx.imageSmoothingEnabled = false;
 
   function getBoss() {
     const base = BOSSES[state.bossIndex];
@@ -2465,38 +3481,51 @@
     };
   }
 
+  function chapterFor(index) {
+    return CHAPTERS[index] || `The Hollow Reach ${roman[index] || index + 1}`;
+  }
+
   function syncIdentity() {
-    const s = STAGES[state.stage];
+    const hero = getActiveHero();
+    const s = getHeroStage(hero, state.stage);
+    ui.heroName.innerHTML = `${hero.first} <em>${hero.last}</em>`;
+    ui.nameplateName.textContent = hero.name;
     ui.stageLabel.textContent = `EVOLUTION ${s.numeral}`;
     ui.stageTitle.textContent = s.name;
     ui.stageElement.textContent = s.element;
     ui.heroEpithet.textContent = s.epithet;
+    ui.heroClass.textContent = hero.className;
     ui.heroQuote.textContent = `“${s.quote}”`;
     ui.traitWeapon.textContent = s.weapon;
     ui.traitElement.textContent = s.element;
     ui.traitStyle.textContent = s.style;
     ui.traitPersonality.textContent = s.personality;
     ui.vitalStage.textContent = s.numeral;
+    ui.vitalsName.textContent = hero.name.toUpperCase();
     ui.evolveShortStage.textContent = `EVOLUTION ${s.numeral}`;
     $("#vigilRank").textContent = s.numeral;
     $$(".evo-row").forEach((row, i) => {
+      const form = getHeroForm(hero, i);
       row.classList.toggle("is-current", i === state.stage);
       row.classList.toggle("is-unbound", i > state.stage);
+      row.querySelector(".evo-copy b").textContent = form.name;
+      row.querySelector(".evo-copy small").textContent = form.epithet;
       const st = row.querySelector(".evo-state");
-      st.textContent = i < state.stage ? "BOUND" : i === state.stage ? "BOUND" : "UNBOUND";
+      st.textContent = i <= state.stage ? "BOUND" : "UNBOUND";
     });
     $$(".mobile-forms button").forEach((b, i) => {
       b.classList.toggle("is-current", i === state.stage);
       b.classList.toggle("is-bound", i <= state.stage);
+      b.setAttribute("aria-label", `Preview ${getHeroForm(hero, i).name}`);
     });
 
-    const next = state.stage < 4 ? STAGES[state.stage + 1] : null;
+    const next = state.stage < STAGES.length - 1 ? getHeroStage(hero, state.stage + 1) : null;
     if (next) {
       ui.nextLabel.textContent = "NEXT VOW";
       ui.nextName.textContent = next.name;
-      ui.nextHint.textContent = `Gather ${next.cost} Dawn Essence`;
-      ui.evoCost.textContent = `${next.cost} ESSENCE`;
-      ui.evolveShortCost.textContent = next.cost;
+      ui.nextHint.textContent = `Gather ${money(next.cost)} Dawn Essence`;
+      ui.evoCost.textContent = `${money(next.cost)} ESSENCE`;
+      ui.evolveShortCost.textContent = money(next.cost);
       ui.btnEvolve.disabled = false;
       ui.btnEvolveMobile.disabled = false;
     } else {
@@ -2515,14 +3544,252 @@
     const boss = getBoss();
     ui.bossName.textContent = boss.name;
     ui.bossEpithet.textContent = boss.epithet;
-    ui.bossCount.textContent = `0${state.bossIndex + 1} / 0${BOSSES.length}`;
+    ui.bossCount.textContent = `${String(state.bossIndex + 1).padStart(2, "0")} / ${String(BOSSES.length).padStart(2, "0")}`;
     ui.trialLabel.textContent = `TRIAL ${roman[state.bossIndex] || state.bossIndex + 1}`;
-    ui.chapterName.textContent =
-      state.bossIndex === 0 ? "The Bell Tower" : state.bossIndex === 1 ? "The Pale Nave" : "The Hollow Throne";
+    ui.chapterName.textContent = chapterFor(state.bossIndex);
     ui.worldCaption.textContent = boss.caption;
     ui.telegraphLabel.textContent = boss.attackName;
     ui.bossHpText.textContent = `${Math.ceil(state.bossHp)} / ${state.bossMaxHp}`;
     ui.bossBar.style.width = `${clamp(state.bossHp / state.bossMaxHp) * 100}%`;
+  }
+
+  // ── Title & lobby ───────────────────────────────────────────────────────
+  function buildLobbyTrials() {
+    ui.lobbyTrials.innerHTML = BOSSES.map(
+      (boss, i) => `
+        <div class="trial-card" data-trial="${i}">
+          <span class="trial-index">${roman[i]}</span>
+          <span class="trial-copy"><b>${boss.name}</b><small>${boss.epithet} · ${chapterFor(i)}</small></span>
+          <span class="trial-state">SEALED</span>
+        </div>`
+    ).join("");
+  }
+
+  function updateLobby() {
+    const hero = getActiveHero();
+    const s = getHeroStage(hero, state.stage);
+    const boss = getBoss();
+    ui.lobbyHeroName.innerHTML = `${hero.first} <em>${hero.last}</em>`;
+    ui.lobbyClass.textContent = hero.className;
+    ui.lobbyForm.textContent = `${s.name} · Evolution ${s.numeral}`;
+    ui.lobbyQuote.textContent = `“${s.quote}”`;
+    ui.lobbyHp.textContent = s.maxHp;
+    ui.lobbyPower.textContent = s.power;
+    ui.lobbyEssence.textContent = money(state.essence);
+    ui.lobbyTrialCount.textContent = `TRIAL ${roman[state.bossIndex]} OF ${roman[BOSSES.length - 1]}${
+      state.bossCycle > 0 ? ` · CYCLE ${state.bossCycle + 1}` : ""
+    }`;
+    ui.lobbyTrialName.textContent = `${boss.name} · ${boss.epithet}`;
+    ui.lobbyTrialPlace.textContent = chapterFor(state.bossIndex);
+    ui.lobbyEnterHint.textContent = `Begin Trial ${roman[state.bossIndex]}`;
+
+    $$(".trial-card", ui.lobbyTrials).forEach((card, i) => {
+      card.classList.toggle("is-current", i === state.bossIndex);
+      card.classList.toggle("is-cleared", i < state.bossIndex);
+      card.classList.toggle("is-locked", i > state.bossIndex);
+      card.querySelector(".trial-state").textContent =
+        i === state.bossIndex ? "CURRENT" : i < state.bossIndex ? "CLEARED" : "SEALED";
+    });
+    updateGacha();
+    renderHeroRoster();
+  }
+
+  function updateGacha() {
+    const owned = state.ownedHeroes.length;
+    ui.gachaCount.textContent = `${owned} / ${HEROES.length} VOWBOUND`;
+    ui.gacha1Cost.textContent = money(GACHA.singleCost);
+    ui.gacha10Cost.textContent = money(GACHA.tenCost);
+    const canSingle = state.essence >= GACHA.singleCost;
+    const canTen = state.essence >= GACHA.tenCost;
+    ui.btnGacha1.disabled = !canSingle;
+    ui.btnGacha10.disabled = !canTen;
+    ui.btnGacha1.classList.toggle("is-affordable", canSingle);
+    ui.btnGacha10.classList.toggle("is-affordable", canTen);
+
+    const unowned = GACHA_POOL.filter((hero) => !state.ownedHeroes.includes(hero.id));
+    const featured = unowned.slice().sort((a, b) => b.rarity - a.rarity)[0] || GACHA_POOL[0];
+    ui.gachaFeatured.textContent = featured.name.toUpperCase();
+    ui.gachaHint.textContent = unowned.length
+      ? `${unowned.length} vowbound ${unowned.length === 1 ? "hero remains" : "heroes remain"} sealed. A tenfold summons guarantees a new hero while any remain.`
+      : "Every hero has answered the covenant. Further summons return Dawn Essence as echoes.";
+  }
+
+  function renderHeroRoster() {
+    const active = getActiveHero();
+    ui.heroRoster.innerHTML = HEROES.map((hero) => {
+      const owned = state.ownedHeroes.includes(hero.id);
+      const isActive = hero.id === active.id;
+      return `
+        <button type="button" class="hero-chip${owned ? "" : " is-locked"}${isActive ? " is-active" : ""}" data-hero="${hero.id}" aria-pressed="${isActive}" aria-label="${owned ? hero.name : `${hero.name}, sealed`}">
+          <canvas class="hero-chip-canvas" width="42" height="54" data-hero-thumb="${hero.id}"></canvas>
+          <span class="hero-chip-copy"><b>${hero.name}</b><small>${owned ? hero.house : "SEALED VOW"}</small></span>
+          <span class="hero-chip-stars" aria-hidden="true">${"★".repeat(hero.rarity)}</span>
+        </button>`;
+    }).join("");
+
+    $$(".hero-chip-canvas", ui.heroRoster).forEach((canvas) => {
+      const hero = HEROES.find((item) => item.id === canvas.dataset.heroThumb);
+      const owned = hero && state.ownedHeroes.includes(hero.id);
+      const c = canvas.getContext("2d");
+      c.clearRect(0, 0, canvas.width, canvas.height);
+      c.imageSmoothingEnabled = false;
+      if (!hero) return;
+      c.globalAlpha = owned ? 1 : 0.22;
+      drawHero(c, 21, 51, 0.55, 0, 0.8, { type: "idle", t: 0, dur: 0 }, { aura: false, hero });
+      c.globalAlpha = 1;
+    });
+  }
+
+  function selectHero(id) {
+    const hero = HEROES.find((item) => item.id === id);
+    if (!hero || id === state.heroId) return;
+    if (!state.ownedHeroes.includes(id)) {
+      showToast("That vow is sealed. Summon the hero through the Covenant of Embers.", 2800);
+      sfx("close");
+      return;
+    }
+    state.heroId = id;
+    const s = getHeroStage(hero, state.stage);
+    state.maxHp = s.maxHp;
+    state.hp = state.maxHp;
+    state.anim = { type: "idle", t: 0, dur: 0 };
+    syncIdentity();
+    updateHUD();
+    buildThumbs();
+    updateLobby();
+    sfx("open");
+    showToast(`${hero.name} takes up the vigil.`, 2200);
+  }
+
+  function rollGachaHero(preferNew) {
+    let pool = GACHA_POOL.slice();
+    if (preferNew) {
+      const unowned = pool.filter((hero) => !state.ownedHeroes.includes(hero.id));
+      if (unowned.length) pool = unowned;
+    }
+    let roll = Math.random();
+    let tier = GACHA.rates[GACHA.rates.length - 1];
+    for (const rate of GACHA.rates) {
+      if (roll < rate.chance) {
+        tier = rate;
+        break;
+      }
+      roll -= rate.chance;
+    }
+    const candidates = pool.filter((hero) => hero.rarity === tier.rarity);
+    const choices = candidates.length ? candidates : pool;
+    return choices[Math.floor(Math.random() * choices.length)];
+  }
+
+  function resolveGachaHero(hero) {
+    const isNew = !state.ownedHeroes.includes(hero.id);
+    if (isNew) {
+      state.ownedHeroes.push(hero.id);
+      return { hero, isNew, refund: 0 };
+    }
+    const rate = GACHA.rates.find((item) => item.rarity === hero.rarity);
+    const refund = rate ? rate.refund : 80;
+    state.essence += refund;
+    return { hero, isNew, refund };
+  }
+
+  function renderGachaResults(results) {
+    ui.gachaResults.hidden = false;
+    ui.gachaResults.innerHTML = results
+      .map(
+        (result) => `
+        <div class="gacha-card rarity-${result.hero.rarity}${result.isNew ? " is-new" : " is-echo"}">
+          <span class="gacha-card-stars">${"★".repeat(result.hero.rarity)}</span>
+          <b>${result.hero.name}</b>
+          <small>${result.isNew ? "NEW VOWBOUND" : `ECHO · +${result.refund} ESSENCE`}</small>
+        </div>`
+      )
+      .join("");
+    ui.gachaResults.classList.remove("is-live");
+    void ui.gachaResults.offsetWidth;
+    ui.gachaResults.classList.add("is-live");
+  }
+
+  function pullGacha(count) {
+    const cost = count === 10 ? GACHA.tenCost : GACHA.singleCost;
+    if (state.essence < cost) {
+      showToast(`The covenant asks ${money(cost)} Dawn Essence. You have ${money(state.essence)}.`, 2600);
+      return;
+    }
+    state.essence -= cost;
+    state.gachaPulls += count;
+    const results = [];
+    for (let i = 0; i < count; i++) {
+      const hero = rollGachaHero(count === 10 && i === 0);
+      results.push(resolveGachaHero(hero));
+    }
+    const newOnes = results.filter((result) => result.isNew);
+    flashEssence();
+    updateHUD();
+    updateLobby();
+    renderGachaResults(results);
+    sfx("summon");
+    if (newOnes.length) {
+      showToast(
+        newOnes.length === 1
+          ? `${newOnes[0].hero.name} answers the covenant.`
+          : `${newOnes.length} heroes answer the covenant.`,
+        3000
+      );
+    } else {
+      showToast("Only echoes answer. Their essence returns to the hearth.", 2600);
+    }
+  }
+
+  function openLobby() {
+    ui.titleScreen.hidden = true;
+    ui.lobby.hidden = false;
+    ui.toast.classList.remove("is-visible");
+    state.phase = "lobby";
+    state.pending = [];
+    updateLobby();
+    sfx("open");
+    setTimeout(() => ui.btnEnterTrial.focus({ preventScroll: true }), 60);
+  }
+
+  function showTitle() {
+    ui.lobby.hidden = true;
+    ui.titleScreen.hidden = false;
+    state.phase = "title";
+    const started = state.bossIndex > 0 || state.stage > 0 || state.essence > 0;
+    ui.playHint.textContent = started ? "CONTINUE THE VIGIL" : "BEGIN THE VIGIL";
+    ui.btnPlay.focus({ preventScroll: true });
+  }
+
+  function enterTrial() {
+    if (state.phase !== "lobby") return;
+    const boss = getBoss();
+    ui.lobby.hidden = true;
+    state.phase = "battle";
+    state.bossMaxHp = boss.hp;
+    state.bossHp = boss.hp;
+    state.enemyTimer = boss.interval;
+    state.anim = { type: "idle", t: 0, dur: 0 };
+    state.enemyAnim = { type: "idle", t: 0, dur: 0 };
+    state.enemyDeath = 0;
+    state.pending = [];
+    state.effects = [];
+    state.actionLock = 0;
+    state.victoryShown = false;
+    state.victoryTimer = 0;
+    state.defeatTimer = 0;
+    updateBossCopy();
+    syncIdentity();
+    updateHUD();
+    showToast(`${boss.name}, ${boss.epithet}.`, 2800);
+    sfx("open");
+  }
+
+  function drawLobbyPreview() {
+    const c = lobbyCtx;
+    c.clearRect(0, 0, ui.lobbyCanvas.width, ui.lobbyCanvas.height);
+    c.imageSmoothingEnabled = false;
+    drawHero(c, 136, 340, 3.05, state.stage, state.time, { type: "idle", t: 0, dur: 0 }, { aura: true });
   }
 
   function updateHUD() {
@@ -2556,7 +3823,8 @@
     ui.btnSpecial.setAttribute("aria-disabled", String(!battleReady));
     ui.btnUltimate.setAttribute("aria-disabled", String(!battleReady || ultLocked));
 
-    const canAfford = state.stage < 4 && state.essence >= STAGES[state.stage + 1]?.cost;
+    const canAfford =
+      state.stage < STAGES.length - 1 && state.essence >= getHeroStage(getActiveHero(), state.stage + 1).cost;
     ui.btnEvolve.classList.toggle("is-affordable", canAfford);
     ui.btnEvolveMobile.classList.toggle("is-affordable", canAfford);
   }
@@ -2616,7 +3884,7 @@
       return;
     }
 
-    const stage = STAGES[state.stage];
+    const stage = getHeroStage(getActiveHero(), state.stage);
     const hx = layout.heroX;
     const hy = layout.heroY - 43 * layout.heroScale;
     const ex = layout.enemyX;
@@ -2702,7 +3970,7 @@
 
   function hitBoss(mult, x, y, isUltimate) {
     if (state.phase !== "battle") return;
-    const stage = STAGES[state.stage];
+    const stage = getHeroStage(getActiveHero(), state.stage);
     const crit = Math.random() < (isUltimate ? 0.18 : 0.1);
     let dmg = stage.atk * mult * rand(0.92, 1.08);
     if (crit) dmg *= 1.55;
@@ -2750,22 +4018,35 @@
       scale: layout.heroScale,
     });
     sfx("enemyCast");
-    state.pending.push({
-      t: 0.4,
-      fn: () => {
-        if (state.phase !== "battle") return;
-        const dmg = Math.round(boss.dmg * rand(0.88, 1.12));
-        state.hp = Math.max(0, state.hp - dmg);
-        state.playerFlash = 0.2;
-        state.flash = 0.16;
-        state.flashColor = "180, 45, 62";
-        state.shake = Math.max(state.shake, 3 + state.bossIndex * 0.6);
-        addFloat(layout.heroX + rand(-4, 4), layout.heroY - 54 * layout.heroScale, `-${dmg}`, "#ff8e86", false);
-        spawnSparks(layout.heroX, layout.heroY - 42 * layout.heroScale, "#d9555d", 12, 45, 1);
-        sfx("hurt");
-        if (state.hp <= 0) beginDefeat();
-      },
-    });
+    const accents = {
+      bell: "#d9555d",
+      choir: "#cfddd2",
+      king: "#e6514d",
+      tide: "#79e0e2",
+      thorn: "#9bd06a",
+      forge: "#ff9a4a",
+      eclipse: "#ff9c5a",
+    };
+    const accent = accents[boss.type] || "#d9555d";
+    const hits = boss.hits || 1;
+    for (let hit = 0; hit < hits; hit++) {
+      state.pending.push({
+        t: 0.4 + hit * 0.19,
+        fn: () => {
+          if (state.phase !== "battle") return;
+          const dmg = Math.max(1, Math.round((boss.dmg / hits) * rand(0.88, 1.12)));
+          state.hp = Math.max(0, state.hp - dmg);
+          state.playerFlash = 0.2;
+          state.flash = 0.14;
+          state.flashColor = "180, 45, 62";
+          state.shake = Math.max(state.shake, 3 + state.bossIndex * 0.6 + hit * 0.4);
+          addFloat(layout.heroX + rand(-4, 4), layout.heroY - 54 * layout.heroScale, `-${dmg}`, "#ff8e86", false);
+          spawnSparks(layout.heroX, layout.heroY - 42 * layout.heroScale, accent, hit === hits - 1 ? 16 : 8, 45, 1);
+          sfx("hurt");
+          if (state.hp <= 0) beginDefeat();
+        },
+      });
+    }
   }
 
   function beginVictory() {
@@ -2793,12 +4074,10 @@
     state.essence += reward;
     flashEssence();
     ui.victoryKicker.textContent = final ? "THE HOLLOW COURT IS UNMADE" : `TRIAL ${roman[state.bossIndex]} COMPLETE`;
-    ui.victoryTitle.textContent = final ? "THE DAWN ENDURES" : boss.name === "Mournhusk" ? "THE BELL IS SILENT" : "THE CHOIR IS STILL";
+    ui.victoryTitle.textContent = final ? "THE DAWN ENDURES" : boss.victoryTitle;
     ui.victoryCopy.textContent = final
-      ? "The last king falls, and dawn pours through the shattered throne. Seraphine has kept her vow. The kingdom remembers how to breathe."
-      : state.bossIndex === 0
-        ? "The Hollow Court withdraws into the dark. A thread of dawn remains."
-        : "The pale hymn ends mid-note. Somewhere beneath the ruins, a hearth begins to catch.";
+      ? `${getActiveHero().name} stands where the last king fell, and dawn pours through the shattered spire. The vow is kept. The kingdom remembers how to breathe.`
+      : boss.victoryCopy;
     ui.victoryEssence.textContent = `+${reward}`;
     ui.btnNextTrial.innerHTML = final ? `BEGIN A NEW VIGIL <span>✦</span>` : `DESCEND DEEPER <span>→</span>`;
     ui.victoryOverlay.hidden = false;
@@ -2836,7 +4115,6 @@
     state.enemyTimer = boss.interval;
     state.hp = Math.min(state.maxHp, state.hp + Math.round(state.maxHp * 0.18));
     state.resolve = Math.min(100, state.resolve + 20);
-    state.phase = "battle";
     state.anim = { type: "idle", t: 0, dur: 0 };
     state.enemyAnim = { type: "idle", t: 0, dur: 0 };
     state.enemyDeath = 0;
@@ -2847,7 +4125,7 @@
     updateBossCopy();
     syncIdentity();
     updateHUD();
-    showToast(`${boss.name}, ${boss.epithet}.`, 2800);
+    openLobby();
   }
 
   function riseAgain() {
@@ -2868,11 +4146,11 @@
 
   function evolve() {
     if (state.phase !== "battle" || state.codexOpen) return;
-    if (state.stage >= 4) {
-      showToast("Seraphine has already answered the final vow.");
+    if (state.stage >= STAGES.length - 1) {
+      showToast(`${getActiveHero().name} has already answered the final vow.`);
       return;
     }
-    const next = STAGES[state.stage + 1];
+    const next = getHeroStage(getActiveHero(), state.stage + 1);
     if (state.essence < next.cost) {
       showToast(`The ${next.name} vow requires ${next.cost} Dawn Essence. You have ${state.essence}.`);
       return;
@@ -2916,7 +4194,7 @@
 
   function openCodex(stageIndex = state.stage) {
     state.codexOpen = true;
-    state.codexStage = clamp(Number(stageIndex), 0, 4);
+    state.codexStage = clamp(Number(stageIndex), 0, STAGES.length - 1);
     state.codexMotion = "idle";
     state.codexAnim = { type: "idle", t: 0, dur: 0 };
     codex.hidden = false;
@@ -2933,7 +4211,12 @@
   }
 
   function updateCodexUI() {
-    const stage = STAGES[state.codexStage];
+    const hero = getActiveHero();
+    const stage = getHeroStage(hero, state.codexStage);
+    $("#codexHeroName").innerHTML = `${hero.first} <em>${hero.last}</em>`;
+    $("#codexClass").textContent = hero.className;
+    $("#codexIdentityClass").textContent = hero.className.split("·")[0].trim();
+    $("#codexIdentityElement").textContent = stage.element;
     $("#codexFormNumeral").textContent = `EVOLUTION ${stage.numeral}`;
     $("#codexFormName").textContent = stage.name.toUpperCase();
     $("#codexQuote").textContent = `“${stage.quote}”`;
@@ -2941,7 +4224,7 @@
     $("#codexDescription").textContent = stage.description;
     $("#codexPower").textContent = stage.atk;
     $("#codexVitality").textContent = stage.maxHp;
-    $("#codexAscension").textContent = `${stage.numeral} / V`;
+    $("#codexAscension").textContent = `${stage.numeral} / ${roman[STAGES.length - 1]}`;
     $("#codexFormState").textContent =
       state.codexStage === state.stage
         ? "BOUND TO THE VIGIL"
@@ -2949,6 +4232,7 @@
           ? "ECHO OF AN OLD VOW"
           : "ECHO OF A VOW UNBOUND";
     $$("[data-codex-stage]").forEach((b, i) => {
+      b.querySelector("small").textContent = getHeroForm(hero, i).name;
       b.classList.toggle("is-active", i === state.codexStage);
       b.classList.toggle("is-locked", i > state.stage);
     });
@@ -3107,6 +4391,12 @@
       case "evolve":
         [220, 330, 440, 660, 880].forEach((f, i) => setTimeout(() => tone(f, 0.55, "sine", 0.026, 30), i * 110));
         break;
+      case "summon":
+        [262, 392, 523, 784, 1046].forEach((f, i) =>
+          setTimeout(() => tone(f, 0.46, i % 2 ? "triangle" : "sine", 0.024, 22), i * 95)
+        );
+        tone(131, 0.9, "sine", 0.028, 8);
+        break;
       case "defeat":
         tone(164, 0.9, "sine", 0.025, -110);
         tone(82, 1.2, "triangle", 0.03, -38);
@@ -3193,6 +4483,7 @@
     update(dt);
     render();
     if (state.codexOpen) drawCodexPreview();
+    if (state.phase === "lobby") drawLobbyPreview();
     requestAnimationFrame(frame);
   }
 
@@ -3233,7 +4524,37 @@
       }
     });
 
+    ui.btnPlay.addEventListener("click", () => {
+      ensureAudio();
+      openLobby();
+    });
+    ui.btnLobbyBack.addEventListener("click", showTitle);
+    ui.btnEnterTrial.addEventListener("click", enterTrial);
+    ui.btnGacha1.addEventListener("click", () => pullGacha(1));
+    ui.btnGacha10.addEventListener("click", () => pullGacha(10));
+    ui.heroRoster.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-hero]");
+      if (button) selectHero(button.dataset.hero);
+    });
+
     window.addEventListener("keydown", (e) => {
+      if (state.phase === "title") {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          ensureAudio();
+          openLobby();
+        }
+        return;
+      }
+      if (state.phase === "lobby") {
+        if (e.key === "Escape") {
+          showTitle();
+        } else if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          enterTrial();
+        }
+        return;
+      }
       if (e.key === "Escape") {
         if (state.codexOpen) closeCodex();
         return;
@@ -3255,6 +4576,12 @@
   // ── Boot ────────────────────────────────────────────────────────────────
   function boot() {
     resize();
+    state.essence = 7000;
+    state.bossIndex = 3;
+    state.stage = 4;
+    const start = getHeroStage(getActiveHero(), state.stage);
+    state.maxHp = start.maxHp;
+    state.hp = state.maxHp;
     syncIdentity();
     const boss = getBoss();
     state.bossMaxHp = boss.hp;
@@ -3264,6 +4591,8 @@
     state.transformTimer = 0;
     state.victoryShown = false;
     buildThumbs();
+    buildLobbyTrials();
+    updateLobby();
     updateBossCopy();
     updateHUD();
     bindEvents();
